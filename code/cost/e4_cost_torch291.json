@@ -1,0 +1,200 @@
+{
+ "env": {
+  "torch": "2.9.1+cu128",
+  "cuda": "12.8",
+  "gpu": "NVIDIA GeForce RTX 5090"
+ },
+ "rows": [
+  {
+   "model": "U-Net (ResNet34)",
+   "params_M": 24.522785,
+   "input": "504x504",
+   "note": "padded to 512x512, flip TTA (2 forward passes)",
+   "cpu_ms": 172.22309997305274,
+   "GMACs": 81.780539392,
+   "gpu_ms": 8.225749945268035,
+   "peak_MiB": 239.57080078125,
+   "fps": 121.56946256009915,
+   "scale": null
+  },
+  {
+   "model": "bicubic",
+   "scale": 2,
+   "params_M": 0,
+   "GMACs": null,
+   "input": "252x252",
+   "cpu_ms": 1.349050085991621,
+   "gpu_ms": null,
+   "peak_MiB": null,
+   "note": "PIL on CPU, as in evaluation"
+  },
+  {
+   "model": "bicubic + U-Net",
+   "scale": 2,
+   "pipeline_ms": 12.476450065150857,
+   "note": "upsampling on CPU, U-Net on GPU"
+  },
+  {
+   "model": "Lanczos",
+   "scale": 2,
+   "params_M": 0,
+   "GMACs": null,
+   "input": "252x252",
+   "cpu_ms": 1.7965498846024275,
+   "gpu_ms": null,
+   "peak_MiB": null,
+   "note": "PIL on CPU, as in evaluation"
+  },
+  {
+   "model": "Lanczos + U-Net",
+   "scale": 2,
+   "pipeline_ms": 13.036150019615889,
+   "note": "upsampling on CPU, U-Net on GPU"
+  },
+  {
+   "model": "unsharp mask",
+   "scale": 2,
+   "params_M": 0,
+   "GMACs": null,
+   "input": "252x252",
+   "cpu_ms": 5.210649920627475,
+   "gpu_ms": null,
+   "peak_MiB": null,
+   "note": "PIL on CPU, as in evaluation"
+  },
+  {
+   "model": "unsharp mask + U-Net",
+   "scale": 2,
+   "pipeline_ms": 16.66850014589727,
+   "note": "upsampling on CPU, U-Net on GPU"
+  },
+  {
+   "model": "SwinIR-S",
+   "params_M": 0.910152,
+   "input": "252x252",
+   "note": "",
+   "cpu_ms": 1237.7455001696944,
+   "GMACs": 68.52575232,
+   "gpu_ms": 186.74810021184385,
+   "peak_MiB": 366.09375,
+   "fps": 5.354806816592068,
+   "scale": 2
+  },
+  {
+   "model": "SwinIR-S + U-Net",
+   "scale": 2,
+   "pipeline_ms": 195.08750014938414,
+   "note": "both on GPU",
+   "pipeline_peak_MiB": 366.09375
+  },
+  {
+   "model": "Real-ESRGAN",
+   "params_M": 16.703171,
+   "input": "252x252",
+   "note": "x2plus weights",
+   "cpu_ms": 475.82060005515814,
+   "GMACs": 284.688940032,
+   "gpu_ms": 28.879700228571892,
+   "peak_MiB": 264.20361328125,
+   "fps": 34.626398199613526,
+   "scale": 2
+  },
+  {
+   "model": "Real-ESRGAN + U-Net",
+   "scale": 2,
+   "pipeline_ms": 37.55849995650351,
+   "note": "both on GPU",
+   "pipeline_peak_MiB": 264.20361328125
+  },
+  {
+   "model": "bicubic",
+   "scale": 3,
+   "params_M": 0,
+   "GMACs": null,
+   "input": "168x168",
+   "cpu_ms": 1.204649917781353,
+   "gpu_ms": null,
+   "peak_MiB": null,
+   "note": "PIL on CPU, as in evaluation"
+  },
+  {
+   "model": "bicubic + U-Net",
+   "scale": 3,
+   "pipeline_ms": 12.466049985960126,
+   "note": "upsampling on CPU, U-Net on GPU"
+  },
+  {
+   "model": "Lanczos",
+   "scale": 3,
+   "params_M": 0,
+   "GMACs": null,
+   "input": "168x168",
+   "cpu_ms": 1.6001001931726933,
+   "gpu_ms": null,
+   "peak_MiB": null,
+   "note": "PIL on CPU, as in evaluation"
+  },
+  {
+   "model": "Lanczos + U-Net",
+   "scale": 3,
+   "pipeline_ms": 12.667850125581026,
+   "note": "upsampling on CPU, U-Net on GPU"
+  },
+  {
+   "model": "unsharp mask",
+   "scale": 3,
+   "params_M": 0,
+   "GMACs": null,
+   "input": "168x168",
+   "cpu_ms": 4.996150033548474,
+   "gpu_ms": null,
+   "peak_MiB": null,
+   "note": "PIL on CPU, as in evaluation"
+  },
+  {
+   "model": "unsharp mask + U-Net",
+   "scale": 3,
+   "pipeline_ms": 16.21259981766343,
+   "note": "upsampling on CPU, U-Net on GPU"
+  },
+  {
+   "model": "SwinIR-S",
+   "params_M": 0.918267,
+   "input": "168x168",
+   "note": "",
+   "cpu_ms": 420.0693001039326,
+   "GMACs": 29.74019328,
+   "gpu_ms": 84.11894971504807,
+   "peak_MiB": 157.4443359375,
+   "fps": 11.887927790200518,
+   "scale": 3
+  },
+  {
+   "model": "SwinIR-S + U-Net",
+   "scale": 3,
+   "pipeline_ms": 116.52765003964305,
+   "note": "both on GPU",
+   "pipeline_peak_MiB": 240.28857421875
+  },
+  {
+   "model": "Real-ESRGAN",
+   "params_M": 16.697987,
+   "input": "168x168",
+   "note": "x4plus weights, then Lanczos resize to x3 (resize not counted)",
+   "cpu_ms": 1308.5666000843048,
+   "GMACs": 505.967357952,
+   "gpu_ms": 36.426000064238906,
+   "peak_MiB": 469.14111328125,
+   "fps": 27.452918196794997,
+   "scale": 3
+  },
+  {
+   "model": "Real-ESRGAN + U-Net",
+   "scale": 3,
+   "pipeline_ms": 44.82060018926859,
+   "note": "both on GPU; x3 resize done on GPU here",
+   "pipeline_peak_MiB": 469.14111328125
+  }
+ ],
+ "settings": "see code/cost_benchmark.py"
+}

@@ -1,0 +1,32 @@
+{
+ "env": {
+  "torch": "2.8.0+cu128",
+  "cuda": "12.8",
+  "gpu": "NVIDIA GeForce RTX 5090"
+ },
+ "rows": [
+  {
+   "model": "DMNet",
+   "params_M": 0.575988,
+   "input": "252x252",
+   "note": "dynamic depthwise conv is a custom CUDA kernel (cupy): not counted in MACs; no CPU run",
+   "GMACs": 32.180848128,
+   "gpu_ms": 151.68019999999947,
+   "peak_MiB": 201.3955078125,
+   "fps": 6.592818311157313,
+   "scale": 2
+  },
+  {
+   "model": "DMNet",
+   "params_M": 0.582483,
+   "input": "168x168",
+   "note": "dynamic depthwise conv is a custom CUDA kernel (cupy): not counted in MACs; no CPU run",
+   "GMACs": 14.806250496,
+   "gpu_ms": 82.2535000000002,
+   "peak_MiB": 88.3515625,
+   "fps": 12.15753736923046,
+   "scale": 3
+  }
+ ],
+ "settings": "see code/cost_benchmark.py"
+}

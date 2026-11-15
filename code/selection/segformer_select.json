@@ -1,0 +1,31 @@
+{
+ "results": {
+  "it3000_lr6e-5": {
+   "val_hr_iou": 74.377,
+   "n_val": 600,
+   "iters": 3000,
+   "peak_lr": 6e-05
+  },
+  "it6000_lr6e-5": {
+   "val_hr_iou": 77.077,
+   "n_val": 600,
+   "iters": 6000,
+   "peak_lr": 6e-05
+  },
+  "it3000_lr1.2e-4": {
+   "val_hr_iou": 75.165,
+   "n_val": 600,
+   "iters": 3000,
+   "peak_lr": 0.00012
+  },
+  "it3000_lr3e-4": {
+   "val_hr_iou": 75.839,
+   "n_val": 600,
+   "iters": 3000,
+   "peak_lr": 0.0003
+  }
+ },
+ "best": "it6000_lr6e-5",
+ "chosen": "it6000_lr6e-5",
+ "rule": "highest validation HR IoU; keep it3000_lr6e-5 unless the best is >= 1.0 point higher"
+}

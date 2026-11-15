@@ -1,0 +1,269 @@
+image_id,altitude_m,run_id,run_in_altitude,official_split,source,camera_exif,width_px,height_px,focal_35mm_exif,gsd_mm_per_px,n_regions,gt_components
+UAV_100m__000006,100,uav_100_Meter#1,1,test,video_frame,none (no EXIF),3840,2160,,,18,48
+UAV_100m__000007,100,uav_100_Meter#1,1,test,video_frame,none (no EXIF),3840,2160,,,18,89
+UAV_100m__000008,100,uav_100_Meter#1,1,test,video_frame,none (no EXIF),3840,2160,,,18,64
+UAV_100m__000009,100,uav_100_Meter#1,1,test,video_frame,none (no EXIF),3840,2160,,,18,44
+UAV_100m__000010,100,uav_100_Meter#1,1,test,video_frame,none (no EXIF),3840,2160,,,18,97
+UAV_100m__000051,100,uav_100_Meter#10,2,test,video_frame,none (no EXIF),3840,2160,,,18,38
+UAV_100m__000052,100,uav_100_Meter#10,2,test,video_frame,none (no EXIF),3840,2160,,,18,81
+UAV_100m__000053,100,uav_100_Meter#10,2,test,video_frame,none (no EXIF),3840,2160,,,18,31
+UAV_100m__000054,100,uav_100_Meter#10,2,test,video_frame,none (no EXIF),3840,2160,,,18,36
+UAV_100m__000055,100,uav_100_Meter#10,2,test,video_frame,none (no EXIF),3840,2160,,,18,44
+UAV_15m__000001,15,uav_15_Meter#0,1,test,photo,DJI FC8482,8064,4536,24,2.79,98,50
+UAV_15m__000002,15,uav_15_Meter#0,1,test,photo,DJI FC8482,8064,4536,24,2.79,98,78
+UAV_15m__000003,15,uav_15_Meter#0,1,test,photo,DJI FC8482,8064,4536,24,2.79,98,82
+UAV_15m__000004,15,uav_15_Meter#0,1,test,photo,DJI FC8482,8064,4536,24,2.79,98,78
+UAV_15m__000005,15,uav_15_Meter#0,1,test,photo,DJI FC8482,8064,4536,24,2.79,98,68
+UAV_15m__000016,15,uav_15_Meter#3,2,test,photo,DJI FC8482,8064,4536,24,2.79,98,107
+UAV_15m__000017,15,uav_15_Meter#3,2,test,photo,DJI FC8482,8064,4536,24,2.79,98,105
+UAV_15m__000018,15,uav_15_Meter#3,2,test,photo,DJI FC8482,8064,4536,24,2.79,98,115
+UAV_15m__000019,15,uav_15_Meter#3,2,test,photo,DJI FC8482,8064,4536,24,2.79,98,75
+UAV_15m__000020,15,uav_15_Meter#3,2,test,photo,DJI FC8482,8064,4536,24,2.79,98,80
+UAV_20m__000016,20,uav_20_Meter#5,1,test,photo,Parrot AnafiUSA,4608,3456,23,6.79,48,31
+UAV_20m__000017,20,uav_20_Meter#5,1,test,photo,Parrot AnafiUSA,4608,3456,23,6.79,48,34
+UAV_20m__000018,20,uav_20_Meter#5,1,test,photo,Parrot AnafiUSA,4608,3456,23,6.79,48,33
+UAV_25m__000051,25,uav_25_Meter#10,1,test,photo,Parrot AnafiUSA,4608,3456,23,8.49,48,53
+UAV_25m__000052,25,uav_25_Meter#10,1,test,photo,Parrot AnafiUSA,4608,3456,23,8.49,48,58
+UAV_25m__000053,25,uav_25_Meter#10,1,test,photo,Parrot AnafiUSA,4608,3456,23,8.49,48,50
+UAV_25m__000054,25,uav_25_Meter#10,1,test,photo,Parrot AnafiUSA,4608,3456,23,8.49,48,55
+UAV_25m__000055,25,uav_25_Meter#10,1,test,photo,Parrot AnafiUSA,4608,3456,23,8.49,48,57
+UAV_30m__000001,30,uav_30_Meter#0,1,test,photo,Parrot AnafiUSA,4608,3456,23,10.19,48,34
+UAV_30m__000002,30,uav_30_Meter#0,1,test,photo,Parrot AnafiUSA,4608,3456,23,10.19,48,37
+UAV_30m__000003,30,uav_30_Meter#0,1,test,photo,Parrot AnafiUSA,4608,3456,23,10.19,48,50
+UAV_30m__000004,30,uav_30_Meter#0,1,test,photo,Parrot AnafiUSA,4608,3456,23,10.19,48,47
+UAV_30m__000005,30,uav_30_Meter#0,1,test,photo,Parrot AnafiUSA,4608,3456,23,10.19,48,68
+UAV_30m__000006,30,uav_30_Meter#0,1,test,photo,Parrot AnafiUSA,4608,3456,23,10.19,48,61
+UAV_30m__000007,30,uav_30_Meter#0,1,test,photo,Parrot AnafiUSA,4608,3456,23,10.19,48,64
+UAV_30m__000008,30,uav_30_Meter#0,1,test,photo,Parrot AnafiUSA,4608,3456,23,10.19,48,61
+UAV_30m__000009,30,uav_30_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,14
+UAV_30m__000010,30,uav_30_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,17
+UAV_30m__000011,30,uav_30_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,18
+UAV_30m__000012,30,uav_30_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,16
+UAV_30m__000013,30,uav_30_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,20
+UAV_30m__000014,30,uav_30_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,22
+UAV_30m__000015,30,uav_30_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,28
+UAV_30m__000016,30,uav_30_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,23
+UAV_30m__000017,30,uav_30_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,24
+UAV_30m__000018,30,uav_30_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,29
+UAV_30m__000019,30,uav_30_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,33
+UAV_30m__000020,30,uav_30_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,27
+UAV_30m__000061,30,uav_30_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,37
+UAV_30m__000062,30,uav_30_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,43
+UAV_30m__000063,30,uav_30_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,43
+UAV_30m__000064,30,uav_30_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,48
+UAV_30m__000065,30,uav_30_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,47
+UAV_30m__000066,30,uav_30_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,47
+UAV_30m__000067,30,uav_30_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,42
+UAV_30m__000068,30,uav_30_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,31
+UAV_30m__000069,30,uav_30_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,32
+UAV_30m__000070,30,uav_30_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,34
+UAV_30m__000071,30,uav_30_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,21
+UAV_30m__000072,30,uav_30_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,21
+UAV_30m__000073,30,uav_30_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,23
+UAV_30m__000074,30,uav_30_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,28
+UAV_30m__000075,30,uav_30_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,27
+UAV_30m__000076,30,uav_30_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,27
+UAV_30m__000077,30,uav_30_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,30
+UAV_30m__000078,30,uav_30_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,26
+UAV_30m__000079,30,uav_30_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,30
+UAV_30m__000080,30,uav_30_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,30
+UAV_35m__000021,35,uav_35_Meter#1,1,test,video_frame,none (no EXIF),3840,2160,,,18,72
+UAV_35m__000022,35,uav_35_Meter#1,1,test,video_frame,none (no EXIF),3840,2160,,,18,58
+UAV_35m__000023,35,uav_35_Meter#1,1,test,video_frame,none (no EXIF),3840,2160,,,18,76
+UAV_35m__000024,35,uav_35_Meter#1,1,test,video_frame,none (no EXIF),3840,2160,,,18,45
+UAV_35m__000025,35,uav_35_Meter#1,1,test,video_frame,none (no EXIF),3840,2160,,,18,42
+UAV_35m__000026,35,uav_35_Meter#1,1,test,video_frame,none (no EXIF),3840,2160,,,18,40
+UAV_35m__000027,35,uav_35_Meter#1,1,test,video_frame,none (no EXIF),3840,2160,,,18,44
+UAV_35m__000028,35,uav_35_Meter#1,1,test,video_frame,none (no EXIF),3840,2160,,,18,50
+UAV_35m__000029,35,uav_35_Meter#1,1,test,video_frame,none (no EXIF),3840,2160,,,18,62
+UAV_35m__000030,35,uav_35_Meter#1,1,test,video_frame,none (no EXIF),3840,2160,,,18,64
+UAV_35m__000031,35,uav_35_Meter#1,1,test,video_frame,none (no EXIF),3840,2160,,,18,61
+UAV_35m__000032,35,uav_35_Meter#1,1,test,video_frame,none (no EXIF),3840,2160,,,18,55
+UAV_35m__000033,35,uav_35_Meter#1,1,test,video_frame,none (no EXIF),3840,2160,,,18,57
+UAV_35m__000034,35,uav_35_Meter#1,1,test,video_frame,none (no EXIF),3840,2160,,,18,48
+UAV_35m__000035,35,uav_35_Meter#1,1,test,video_frame,none (no EXIF),3840,2160,,,18,59
+UAV_35m__000036,35,uav_35_Meter#1,1,test,video_frame,none (no EXIF),3840,2160,,,18,47
+UAV_35m__000037,35,uav_35_Meter#1,1,test,video_frame,none (no EXIF),3840,2160,,,18,56
+UAV_35m__000038,35,uav_35_Meter#1,1,test,video_frame,none (no EXIF),3840,2160,,,18,49
+UAV_35m__000039,35,uav_35_Meter#1,1,test,video_frame,none (no EXIF),3840,2160,,,18,50
+UAV_35m__000040,35,uav_35_Meter#1,1,test,video_frame,none (no EXIF),3840,2160,,,18,39
+UAV_35m__000141,35,uav_35_Meter#7,2,test,video_frame,none (no EXIF),3840,2160,,,18,77
+UAV_35m__000142,35,uav_35_Meter#7,2,test,video_frame,none (no EXIF),3840,2160,,,18,61
+UAV_35m__000143,35,uav_35_Meter#7,2,test,video_frame,none (no EXIF),3840,2160,,,18,66
+UAV_35m__000144,35,uav_35_Meter#7,2,test,video_frame,none (no EXIF),3840,2160,,,18,57
+UAV_35m__000145,35,uav_35_Meter#7,2,test,video_frame,none (no EXIF),3840,2160,,,18,41
+UAV_35m__000146,35,uav_35_Meter#7,2,test,video_frame,none (no EXIF),3840,2160,,,18,47
+UAV_35m__000147,35,uav_35_Meter#7,2,test,video_frame,none (no EXIF),3840,2160,,,18,23
+UAV_35m__000148,35,uav_35_Meter#7,2,test,video_frame,none (no EXIF),3840,2160,,,18,40
+UAV_35m__000149,35,uav_35_Meter#7,2,test,video_frame,none (no EXIF),3840,2160,,,18,33
+UAV_35m__000150,35,uav_35_Meter#7,2,test,video_frame,none (no EXIF),3840,2160,,,18,48
+UAV_35m__000151,35,uav_35_Meter#7,2,test,video_frame,none (no EXIF),3840,2160,,,18,52
+UAV_35m__000152,35,uav_35_Meter#7,2,test,video_frame,none (no EXIF),3840,2160,,,18,55
+UAV_35m__000153,35,uav_35_Meter#7,2,test,video_frame,none (no EXIF),3840,2160,,,18,50
+UAV_35m__000154,35,uav_35_Meter#7,2,test,video_frame,none (no EXIF),3840,2160,,,18,51
+UAV_35m__000155,35,uav_35_Meter#7,2,test,video_frame,none (no EXIF),3840,2160,,,18,39
+UAV_35m__000156,35,uav_35_Meter#7,2,test,video_frame,none (no EXIF),3840,2160,,,18,45
+UAV_35m__000157,35,uav_35_Meter#7,2,test,video_frame,none (no EXIF),3840,2160,,,18,52
+UAV_35m__000158,35,uav_35_Meter#7,2,test,video_frame,none (no EXIF),3840,2160,,,18,32
+UAV_35m__000159,35,uav_35_Meter#7,2,test,video_frame,none (no EXIF),3840,2160,,,18,40
+UAV_35m__000160,35,uav_35_Meter#7,2,test,video_frame,none (no EXIF),3840,2160,,,18,55
+UAV_35m__000281,35,uav_35_Meter#14,3,test,video_frame,none (no EXIF),3840,2160,,,18,21
+UAV_35m__000282,35,uav_35_Meter#14,3,test,video_frame,none (no EXIF),3840,2160,,,18,19
+UAV_35m__000283,35,uav_35_Meter#14,3,test,video_frame,none (no EXIF),3840,2160,,,18,26
+UAV_35m__000284,35,uav_35_Meter#14,3,test,video_frame,none (no EXIF),3840,2160,,,18,20
+UAV_35m__000285,35,uav_35_Meter#14,3,test,video_frame,none (no EXIF),3840,2160,,,18,28
+UAV_35m__000286,35,uav_35_Meter#14,3,test,video_frame,none (no EXIF),3840,2160,,,18,21
+UAV_35m__000287,35,uav_35_Meter#14,3,test,video_frame,none (no EXIF),3840,2160,,,18,22
+UAV_35m__000288,35,uav_35_Meter#14,3,test,video_frame,none (no EXIF),3840,2160,,,18,25
+UAV_35m__000289,35,uav_35_Meter#14,3,test,video_frame,none (no EXIF),3840,2160,,,18,19
+UAV_35m__000290,35,uav_35_Meter#14,3,test,video_frame,none (no EXIF),3840,2160,,,18,31
+UAV_35m__000291,35,uav_35_Meter#14,3,test,video_frame,none (no EXIF),3840,2160,,,18,29
+UAV_35m__000292,35,uav_35_Meter#14,3,test,video_frame,none (no EXIF),3840,2160,,,18,31
+UAV_35m__000293,35,uav_35_Meter#14,3,test,video_frame,none (no EXIF),3840,2160,,,18,34
+UAV_35m__000294,35,uav_35_Meter#14,3,test,video_frame,none (no EXIF),3840,2160,,,18,31
+UAV_35m__000295,35,uav_35_Meter#14,3,test,video_frame,none (no EXIF),3840,2160,,,18,30
+UAV_35m__000296,35,uav_35_Meter#14,3,test,video_frame,none (no EXIF),3840,2160,,,18,33
+UAV_35m__000297,35,uav_35_Meter#14,3,test,video_frame,none (no EXIF),3840,2160,,,18,34
+UAV_35m__000298,35,uav_35_Meter#14,3,test,video_frame,none (no EXIF),3840,2160,,,18,35
+UAV_35m__000299,35,uav_35_Meter#14,3,test,video_frame,none (no EXIF),3840,2160,,,18,35
+UAV_35m__000300,35,uav_35_Meter#14,3,test,video_frame,none (no EXIF),3840,2160,,,18,37
+UAV_35m__000301,35,uav_35_Meter#15,4,test,video_frame,none (no EXIF),3840,2160,,,18,39
+UAV_35m__000302,35,uav_35_Meter#15,4,test,video_frame,none (no EXIF),3840,2160,,,18,34
+UAV_35m__000303,35,uav_35_Meter#15,4,test,video_frame,none (no EXIF),3840,2160,,,18,32
+UAV_35m__000304,35,uav_35_Meter#15,4,test,video_frame,none (no EXIF),3840,2160,,,18,33
+UAV_35m__000305,35,uav_35_Meter#15,4,test,video_frame,none (no EXIF),3840,2160,,,18,49
+UAV_35m__000306,35,uav_35_Meter#15,4,test,video_frame,none (no EXIF),3840,2160,,,18,25
+UAV_35m__000307,35,uav_35_Meter#15,4,test,video_frame,none (no EXIF),3840,2160,,,18,50
+UAV_35m__000308,35,uav_35_Meter#15,4,test,video_frame,none (no EXIF),3840,2160,,,18,44
+UAV_35m__000309,35,uav_35_Meter#15,4,test,video_frame,none (no EXIF),3840,2160,,,18,45
+UAV_35m__000310,35,uav_35_Meter#15,4,test,video_frame,none (no EXIF),3840,2160,,,18,52
+UAV_35m__000311,35,uav_35_Meter#15,4,test,video_frame,none (no EXIF),3840,2160,,,18,38
+UAV_35m__000312,35,uav_35_Meter#15,4,test,video_frame,none (no EXIF),3840,2160,,,18,40
+UAV_35m__000313,35,uav_35_Meter#15,4,test,video_frame,none (no EXIF),3840,2160,,,18,43
+UAV_35m__000314,35,uav_35_Meter#15,4,test,video_frame,none (no EXIF),3840,2160,,,18,44
+UAV_35m__000315,35,uav_35_Meter#15,4,test,video_frame,none (no EXIF),3840,2160,,,18,42
+UAV_35m__000316,35,uav_35_Meter#15,4,test,video_frame,none (no EXIF),3840,2160,,,18,37
+UAV_35m__000317,35,uav_35_Meter#15,4,test,video_frame,none (no EXIF),3840,2160,,,18,34
+UAV_35m__000318,35,uav_35_Meter#15,4,test,video_frame,none (no EXIF),3840,2160,,,18,31
+UAV_35m__000319,35,uav_35_Meter#15,4,test,video_frame,none (no EXIF),3840,2160,,,18,31
+UAV_35m__000320,35,uav_35_Meter#15,4,test,video_frame,none (no EXIF),3840,2160,,,18,29
+UAV_35m__000341,35,uav_35_Meter#17,5,test,video_frame,none (no EXIF),3840,2160,,,18,24
+UAV_35m__000342,35,uav_35_Meter#17,5,test,video_frame,none (no EXIF),3840,2160,,,18,28
+UAV_35m__000343,35,uav_35_Meter#17,5,test,video_frame,none (no EXIF),3840,2160,,,18,30
+UAV_35m__000344,35,uav_35_Meter#17,5,test,video_frame,none (no EXIF),3840,2160,,,18,30
+UAV_35m__000345,35,uav_35_Meter#17,5,test,video_frame,none (no EXIF),3840,2160,,,18,28
+UAV_35m__000346,35,uav_35_Meter#17,5,test,video_frame,none (no EXIF),3840,2160,,,18,31
+UAV_35m__000347,35,uav_35_Meter#17,5,test,video_frame,none (no EXIF),3840,2160,,,18,32
+UAV_35m__000348,35,uav_35_Meter#17,5,test,video_frame,none (no EXIF),3840,2160,,,18,27
+UAV_35m__000349,35,uav_35_Meter#17,5,test,video_frame,none (no EXIF),3840,2160,,,18,28
+UAV_35m__000350,35,uav_35_Meter#17,5,test,video_frame,none (no EXIF),3840,2160,,,18,22
+UAV_35m__000351,35,uav_35_Meter#17,5,test,video_frame,none (no EXIF),3840,2160,,,18,26
+UAV_35m__000352,35,uav_35_Meter#17,5,test,video_frame,none (no EXIF),3840,2160,,,18,25
+UAV_35m__000353,35,uav_35_Meter#17,5,test,video_frame,none (no EXIF),3840,2160,,,18,25
+UAV_35m__000354,35,uav_35_Meter#17,5,test,video_frame,none (no EXIF),3840,2160,,,18,23
+UAV_35m__000355,35,uav_35_Meter#17,5,test,video_frame,none (no EXIF),3840,2160,,,18,23
+UAV_35m__000356,35,uav_35_Meter#17,5,test,video_frame,none (no EXIF),3840,2160,,,18,26
+UAV_35m__000357,35,uav_35_Meter#17,5,test,video_frame,none (no EXIF),3840,2160,,,18,23
+UAV_35m__000358,35,uav_35_Meter#17,5,test,video_frame,none (no EXIF),3840,2160,,,18,24
+UAV_35m__000359,35,uav_35_Meter#17,5,test,video_frame,none (no EXIF),3840,2160,,,18,26
+UAV_35m__000360,35,uav_35_Meter#17,5,test,video_frame,none (no EXIF),3840,2160,,,18,33
+UAV_40m__000001,40,uav_40_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,34
+UAV_40m__000002,40,uav_40_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,44
+UAV_40m__000003,40,uav_40_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,47
+UAV_40m__000004,40,uav_40_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,50
+UAV_40m__000005,40,uav_40_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,53
+UAV_40m__000006,40,uav_40_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,45
+UAV_40m__000007,40,uav_40_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,44
+UAV_40m__000008,40,uav_40_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,44
+UAV_40m__000009,40,uav_40_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,44
+UAV_40m__000010,40,uav_40_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,39
+UAV_40m__000031,40,uav_40_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,40
+UAV_40m__000032,40,uav_40_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,42
+UAV_40m__000033,40,uav_40_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,39
+UAV_40m__000034,40,uav_40_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,45
+UAV_40m__000035,40,uav_40_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,38
+UAV_40m__000036,40,uav_40_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,38
+UAV_40m__000037,40,uav_40_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,44
+UAV_40m__000038,40,uav_40_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,44
+UAV_40m__000039,40,uav_40_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,39
+UAV_40m__000040,40,uav_40_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,50
+UAV_40m__000201,40,uav_40_Meter#20,3,test,video_frame,none (no EXIF),3840,2160,,,18,47
+UAV_40m__000202,40,uav_40_Meter#20,3,test,video_frame,none (no EXIF),3840,2160,,,18,39
+UAV_40m__000203,40,uav_40_Meter#20,3,test,video_frame,none (no EXIF),3840,2160,,,18,36
+UAV_40m__000204,40,uav_40_Meter#20,3,test,video_frame,none (no EXIF),3840,2160,,,18,31
+UAV_40m__000205,40,uav_40_Meter#20,3,test,video_frame,none (no EXIF),3840,2160,,,18,19
+UAV_40m__000206,40,uav_40_Meter#20,3,test,video_frame,none (no EXIF),3840,2160,,,18,20
+UAV_40m__000207,40,uav_40_Meter#20,3,test,video_frame,none (no EXIF),3840,2160,,,18,24
+UAV_40m__000208,40,uav_40_Meter#20,3,test,video_frame,none (no EXIF),3840,2160,,,18,20
+UAV_40m__000209,40,uav_40_Meter#20,3,test,video_frame,none (no EXIF),3840,2160,,,18,15
+UAV_40m__000210,40,uav_40_Meter#20,3,test,video_frame,none (no EXIF),3840,2160,,,18,16
+UAV_45m__000001,45,uav_45_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,70
+UAV_45m__000002,45,uav_45_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,71
+UAV_45m__000003,45,uav_45_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,61
+UAV_45m__000004,45,uav_45_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,59
+UAV_45m__000005,45,uav_45_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,55
+UAV_45m__000006,45,uav_45_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,50
+UAV_45m__000007,45,uav_45_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,62
+UAV_45m__000008,45,uav_45_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,57
+UAV_45m__000009,45,uav_45_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,66
+UAV_45m__000010,45,uav_45_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,73
+UAV_45m__000011,45,uav_45_Meter#1,2,test,video_frame,none (no EXIF),3840,2160,,,18,55
+UAV_45m__000012,45,uav_45_Meter#1,2,test,video_frame,none (no EXIF),3840,2160,,,18,51
+UAV_45m__000013,45,uav_45_Meter#1,2,test,video_frame,none (no EXIF),3840,2160,,,18,53
+UAV_45m__000014,45,uav_45_Meter#1,2,test,video_frame,none (no EXIF),3840,2160,,,18,57
+UAV_45m__000015,45,uav_45_Meter#1,2,test,video_frame,none (no EXIF),3840,2160,,,18,47
+UAV_45m__000016,45,uav_45_Meter#1,2,test,video_frame,none (no EXIF),3840,2160,,,18,66
+UAV_45m__000017,45,uav_45_Meter#1,2,test,video_frame,none (no EXIF),3840,2160,,,18,60
+UAV_45m__000018,45,uav_45_Meter#1,2,test,video_frame,none (no EXIF),3840,2160,,,18,57
+UAV_45m__000019,45,uav_45_Meter#1,2,test,video_frame,none (no EXIF),3840,2160,,,18,59
+UAV_45m__000020,45,uav_45_Meter#1,2,test,video_frame,none (no EXIF),3840,2160,,,18,69
+UAV_45m__000101,45,uav_45_Meter#10,3,test,video_frame,none (no EXIF),3840,2160,,,18,16
+UAV_45m__000102,45,uav_45_Meter#10,3,test,video_frame,none (no EXIF),3840,2160,,,18,19
+UAV_45m__000103,45,uav_45_Meter#10,3,test,video_frame,none (no EXIF),3840,2160,,,18,17
+UAV_45m__000104,45,uav_45_Meter#10,3,test,video_frame,none (no EXIF),3840,2160,,,18,19
+UAV_45m__000105,45,uav_45_Meter#10,3,test,video_frame,none (no EXIF),3840,2160,,,18,17
+UAV_45m__000106,45,uav_45_Meter#10,3,test,video_frame,none (no EXIF),3840,2160,,,18,16
+UAV_45m__000107,45,uav_45_Meter#10,3,test,video_frame,none (no EXIF),3840,2160,,,18,22
+UAV_45m__000108,45,uav_45_Meter#10,3,test,video_frame,none (no EXIF),3840,2160,,,18,16
+UAV_45m__000109,45,uav_45_Meter#10,3,test,video_frame,none (no EXIF),3840,2160,,,18,16
+UAV_45m__000110,45,uav_45_Meter#10,3,test,video_frame,none (no EXIF),3840,2160,,,18,18
+UAV_50m__000001,50,uav_50_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,44
+UAV_50m__000002,50,uav_50_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,53
+UAV_50m__000003,50,uav_50_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,51
+UAV_50m__000004,50,uav_50_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,46
+UAV_50m__000005,50,uav_50_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,38
+UAV_50m__000006,50,uav_50_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,42
+UAV_50m__000007,50,uav_50_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,41
+UAV_50m__000008,50,uav_50_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,27
+UAV_50m__000009,50,uav_50_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,22
+UAV_50m__000010,50,uav_50_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,22
+UAV_50m__000031,50,uav_50_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,19
+UAV_50m__000032,50,uav_50_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,25
+UAV_50m__000033,50,uav_50_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,21
+UAV_50m__000034,50,uav_50_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,30
+UAV_50m__000035,50,uav_50_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,32
+UAV_50m__000036,50,uav_50_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,25
+UAV_50m__000037,50,uav_50_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,24
+UAV_50m__000038,50,uav_50_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,18
+UAV_50m__000039,50,uav_50_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,20
+UAV_50m__000040,50,uav_50_Meter#3,2,test,video_frame,none (no EXIF),3840,2160,,,18,23
+UAV_50m__000111,50,uav_50_Meter#11,3,test,video_frame,none (no EXIF),3840,2160,,,18,22
+UAV_50m__000112,50,uav_50_Meter#11,3,test,video_frame,none (no EXIF),3840,2160,,,18,19
+UAV_50m__000113,50,uav_50_Meter#11,3,test,video_frame,none (no EXIF),3840,2160,,,18,24
+UAV_50m__000114,50,uav_50_Meter#11,3,test,video_frame,none (no EXIF),3840,2160,,,18,18
+UAV_50m__000115,50,uav_50_Meter#11,3,test,video_frame,none (no EXIF),3840,2160,,,18,17
+UAV_50m__000116,50,uav_50_Meter#11,3,test,video_frame,none (no EXIF),3840,2160,,,18,17
+UAV_50m__000117,50,uav_50_Meter#11,3,test,video_frame,none (no EXIF),3840,2160,,,18,20
+UAV_50m__000118,50,uav_50_Meter#11,3,test,video_frame,none (no EXIF),3840,2160,,,18,17
+UAV_50m__000119,50,uav_50_Meter#11,3,test,video_frame,none (no EXIF),3840,2160,,,18,18
+UAV_50m__000120,50,uav_50_Meter#11,3,test,video_frame,none (no EXIF),3840,2160,,,18,15
+UAV_75m__000001,75,uav_75_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,61
+UAV_75m__000002,75,uav_75_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,50
+UAV_75m__000003,75,uav_75_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,61
+UAV_75m__000004,75,uav_75_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,51
+UAV_75m__000005,75,uav_75_Meter#0,1,test,video_frame,none (no EXIF),3840,2160,,,18,53
+UAV_75m__000006,75,uav_75_Meter#1,2,test,video_frame,none (no EXIF),3840,2160,,,18,46
+UAV_75m__000007,75,uav_75_Meter#1,2,test,video_frame,none (no EXIF),3840,2160,,,18,55
+UAV_75m__000008,75,uav_75_Meter#1,2,test,video_frame,none (no EXIF),3840,2160,,,18,42
+UAV_75m__000009,75,uav_75_Meter#1,2,test,video_frame,none (no EXIF),3840,2160,,,18,57
+UAV_75m__000010,75,uav_75_Meter#1,2,test,video_frame,none (no EXIF),3840,2160,,,18,50

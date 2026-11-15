@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use these results or this code, please cite the accompanying paper (under review)."
+title: "Test-time super-resolution as a scale adapter for crack segmentation: data and code release"
+type: software
+authors:
+  - family-names: "Lin"
+    given-names: "Chia-Min"
+    affiliation: "Department of Electrical and Computer Engineering, Tamkang University, New Taipei City, Taiwan"
+  - family-names: "Tsai"
+    given-names: "Chia-Sheng"
+    affiliation: "Department of Electrical and Computer Engineering, Tamkang University, New Taipei City, Taiwan"
+  - family-names: "Chiang"
+    given-names: "Jen-Shiun"
+    affiliation: "Department of Electrical and Computer Engineering, Tamkang University, New Taipei City, Taiwan"
+  - family-names: "Chun"
+    given-names: "Pang-Jo"
+    affiliation: "Department of Civil Engineering, Graduate School of Engineering, The University of Tokyo, Tokyo, Japan"
+license: MIT
+preferred-citation:
+  type: article
+  title: "Test-time super-resolution as a scale adapter for crack segmentation: an evaluation on six public datasets and multi-altitude UAV imagery"
+  authors:
+    - family-names: "Lin"
+      given-names: "Chia-Min"
+    - family-names: "Tsai"
+      given-names: "Chia-Sheng"
+    - family-names: "Chiang"
+      given-names: "Jen-Shiun"
+    - family-names: "Chun"
+      given-names: "Pang-Jo"
+  journal: "IEEE Access (under review)"
+  year: 2026
+  notes: "Manuscript under review; update journal, volume, pages and DOI on acceptance."

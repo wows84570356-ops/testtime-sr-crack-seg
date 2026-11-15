@@ -1,0 +1,17 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Copyright (c) 2026 Chia-Min Lin, Chia-Sheng Tsai, Jen-Shiun Chiang, and Pang-Jo Chun
+
+The result tables of this repository (the folders folds/ and results/, and the
+tables and figures under stats/ other than the scripts) are licensed under the
+Creative Commons Attribution 4.0 International License. You are free to share
+and adapt the material for any purpose, provided that you give appropriate
+credit (cite the accompanying paper, see CITATION.cff), provide a link to the
+license, and indicate if changes were made.
+
+Full license text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+These tables are derived measurements (pixel counts, metrics and statistics)
+computed on six public crack datasets and on the LSU UAV dataset; the images
+and masks of those datasets are NOT part of this repository and remain under
+the terms of their original providers (see SOURCES.md).
