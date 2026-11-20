@@ -1,5 +1,5 @@
 """c3c_x4.py — x4 supplement with group-bootstrap intervals.
-Reads results/rev1113/e3/<ds>_hr_f<k>_s0.npz (arms hr, bic4, usm4, sir4; five folds, seed 0) and, for the x3
+Reads results/revision/e3/<ds>_hr_f<k>_s0.npz (arms hr, bic4, usm4, sir4; five folds, seed 0) and, for the x3
 comparison columns, results/unet_pub/<ds>_hr_f<k>_s0.npz (arms bic3, usm3, sir3).  Same group bootstrap as c3_stats.py
 (2,000 resamples of source groups, percentile intervals, normal-approximation p with the bootstrap SE).
 Seeds: 4000 + 10*i + n (new family; the x3 SR-bicubic values reproduce c3_stats F1 up to the seed, which differs here).
@@ -13,7 +13,6 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from c3_stats import ROOT, OUT, DSS, DSN, META, iou, boot, holm
 
-
 def load(sub, ds, arms):
     H = {a: {} for a in arms}
     for f in range(5):
@@ -25,10 +24,9 @@ def load(sub, ds, arms):
                 H[a][st] = (r[0], r[1])
     return H
 
-
 R = {}
 for i, ds in enumerate(DSS):
-    H4 = load('rev1113/e3', ds, ['hr', 'bic4', 'usm4', 'sir4'])
+    H4 = load('revision/e3', ds, ['hr', 'bic4', 'usm4', 'sir4'])
     H3 = load('unet_pub', ds, ['bic3', 'usm3', 'sir3'])
     st = sorted(H4['bic4']); assert st == sorted(H3['bic3']) == sorted(H4['hr']), ds
     g = np.array([META[ds][x]['group'] for x in st])

@@ -1,0 +1,26 @@
+{
+ "OZ": {
+  "n_photos": 458,
+  "native_median": 19.09975124224178,
+  "native_q25_q75": [
+   15.970562748477139,
+   25.0
+  ],
+  "down4_photo_median": 5.0,
+  "tile_median_table2": 4.656854249492381,
+  "n_tiles": 2580,
+  "lr_x3_native": 6.366583747413927
+ },
+ "QR": {
+  "n_photos": 128,
+  "native_median": 13.0,
+  "native_q25_q75": [
+   9.698793290883577,
+   16.11716825149761
+  ],
+  "down4_photo_median": 3.0,
+  "tile_median_table2": 3.0,
+  "n_tiles": 439,
+  "lr_x3_native": 4.333333333333333
+ }
+}

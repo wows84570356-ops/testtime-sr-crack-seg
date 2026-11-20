@@ -14,13 +14,11 @@ import numpy as np
 
 NRING = 48
 
-
 def radial_index(h, w):
     fy = np.fft.fftfreq(h)[:, None]
     fx = np.fft.fftfreq(w)[None, :]
     r = np.sqrt(fy ** 2 + fx ** 2) / np.sqrt(0.5)
     return np.minimum((r * NRING).astype(int), NRING - 1)
-
 
 def match_spectrum(src, ref):
     """src, ref: uint8 RGB arrays of the same size.  Returns uint8 RGB."""
@@ -37,7 +35,6 @@ def match_spectrum(src, ref):
         G[0, 0] = 1.0
         out[..., c] = np.real(np.fft.ifft2(Fs * G))
     return np.clip(np.round(out), 0, 255).astype(np.uint8)
-
 
 if __name__ == '__main__':
     rng = np.random.default_rng(0)

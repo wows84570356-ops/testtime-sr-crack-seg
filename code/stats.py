@@ -22,7 +22,6 @@ from scipy.stats import norm
 
 NB = 2000
 
-
 def load(csv_path, folds_dir, dataset, seed=0, training='hr_trained'):
     """-> {input: {image: (I, U)}}, {image: group}"""
     per, groups = defaultdict(dict), {}
@@ -36,10 +35,8 @@ def load(csv_path, folds_dir, dataset, seed=0, training='hr_trained'):
             groups[r['image']] = r['source_group']
     return per, groups
 
-
 def iou(x):
     return 100 * x[:, 0].sum() / max(x[:, 1].sum(), 1)
-
 
 def paired_boot(per, groups, a, b, seed=0, nb=NB):
     stems = sorted(set(per[a]) & set(per[b]))
@@ -61,17 +58,14 @@ def paired_boot(per, groups, a, b, seed=0, nb=NB):
     return dict(diff=float(d), ci95=(float(lo95), float(hi95)), ci90=(float(lo90), float(hi90)), se=float(se),
                 p=float(2 * norm.sf(abs(d) / se)) if se > 0 else 0.0, n_images=len(stems), n_groups=len(ug))
 
-
 def holm(ps):
     ps = np.asarray(ps, float); m = len(ps); o = np.argsort(ps); adj = np.empty(m); run = 0.0
     for k, i in enumerate(o):
         run = max(run, (m - k) * ps[i]); adj[i] = min(run, 1.0)
     return adj
 
-
 def tost(ci90, margin):
     return ci90[0] > -margin and ci90[1] < margin
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -89,7 +83,6 @@ def main():
         eq = ' '.join(f'eq{m:g}={"yes" if tost(r["ci90"], m) else "no"}' for m in (1, 1.5, 2, 3))
         print(f"{args.dataset} {a} - {b}: diff {r['diff']:+.2f} 95%CI [{r['ci95'][0]:+.2f}, {r['ci95'][1]:+.2f}] "
               f"90%CI [{r['ci90'][0]:+.2f}, {r['ci90'][1]:+.2f}] p={r['p']:.3g} Holm={ph:.3g} groups={r['n_groups']} images={r['n_images']} {eq}")
-
 
 if __name__ == '__main__':
     main()

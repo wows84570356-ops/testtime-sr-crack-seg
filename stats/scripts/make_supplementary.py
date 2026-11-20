@@ -23,7 +23,6 @@ NL = {'bic': 'bicubic', 'lan': 'Lanczos', 'usm': 'unsharp'}
 NUM = lambda v: f'{v:+.2f}'.replace('-', r'$-$')
 CI = lambda lo, hi: f'[{NUM(lo)}, {NUM(hi)}]'
 
-
 def P(p):
     if p < 1e-10:
         return r'$<$1e$-$10'
@@ -31,7 +30,6 @@ def P(p):
         m, e = f'{p:.1e}'.split('e')
         return f'{m}e$-${int(e[1:])}'
     return f'{p:.3f}'
-
 
 def tab(label, caption, colspec, head, rows, notes, size=r'\footnotesize'):
     L = [r'\begin{table}[H]\centering', size, r'\begin{threeparttable}', rf'\caption{{{caption}}}\label{{{label}}}',
@@ -42,7 +40,6 @@ def tab(label, caption, colspec, head, rows, notes, size=r'\footnotesize'):
         L += [r'\begin{tablenotes}[flushleft]\footnotesize', r'\item[] ' + notes, r'\end{tablenotes}']
     L += [r'\end{threeparttable}', r'\end{table}', '']
     return L
-
 
 RX4 = json.load(open(os.path.join(OUT, 'c3c_x4.json')))
 LSU_SRC = os.path.join(PS, 'supplementary_lsu_1113.tex')
@@ -55,8 +52,8 @@ L = [r'\documentclass[11pt]{article}', r'\usepackage[a4paper,margin=1.6cm]{geome
      r'\title{Supplementary Material\\[2pt]\large Test-time super-resolution as a scale adapter for crack segmentation: an evaluation on six public datasets and multi-altitude UAV imagery}',
      r'\author{}', r'\date{}', r'\begin{document}', r'\maketitle',
      r'Part~A (Tables~\ref{tab:s_groups}--\ref{tab:s_x4}) concerns the six public datasets; Part~B (Figure~\ref{fig:s_lsu_pr} and Tables~\ref{tab:s_lsu_seed_x2}--\ref{tab:s_lsu_brush}) the reanalysis of the UAV evaluation; '
-     r'Tables~\ref{tab:s_ece}--\ref{tab:s_dlv3} (Part~A, continued) give the calibration of the segmenter, the variation between training seeds, the spectrum-matching control, '
-     r'the comparison at the best threshold and in AP, the full results of the second non-blind SR model, the results of the second segmenter, the crack-width dependence of the SR gain for both segmenters, the degradation sweep with unseen degradation types, the false-alarm rates on all crack-free tiles, the augmentation-trained SegFormer baseline, and the results of the third segmenter.', '',
+     r'Tables~\ref{tab:s_ece}--\ref{tab:s_iouall} (Part~A, continued) give the calibration of the segmenter, the variation between training seeds, the spectrum-matching control, '
+     r'the comparison at the best threshold and in AP, the full results of the second non-blind SR model, the results of the second segmenter, the crack-width dependence of the SR gain for the three segmenters, the degradation sweep with unseen degradation types, the false-alarm rates on all crack-free tiles, the augmentation-trained SegFormer baseline, the results of the third segmenter, and the IoU of every input of the main protocol; Table~\ref{tab:s_uavextra} (Part~B, continued) gives the UAV values quoted in Section~V-H.', '',
      r'\section*{Part A: Six public datasets}',
      r'All tables use the HR-trained U-Net (ResNet34 encoder), five folds, segmenter seed 0, unless stated. Differences are paired on the same test images. '
      r'Intervals are percentile intervals of a group-level bootstrap (2,000 resamples of source photographs); $p$-values are two-sided normal approximations '
@@ -223,13 +220,100 @@ FIG = '\n'.join([r'\begin{figure}[H]\centering', r'\includegraphics[width=\textw
 k = body.index(r'\begin{table}[H]', body.index('tab:s_lsu_pr') - 400)
 assert body[k:].lstrip().startswith(r'\begin{table}') and 'tab:s_lsu_pr}' in body[k:k + 600]
 body = body[:k] + FIG + body[k:]
+
+def deabbrev_lsu(b):
+    """Expand the abbreviations in the headers, row labels, and notes of the UAV tables (extracted body only).
+    SR/HR/LR/IoU/UAV and model names are kept."""
+    import re as _r
+    R = [
+     (r'\makecell{Bic.\\R/P}', r'\makecell{Bicubic\\recall / precision}'), (r'\makecell{SR\\R/P}', r'\makecell{SR\\recall / precision}'),
+     (r'\makecell{$\Delta$R\\seeds 0/1/2}', r'\makecell{Recall change\\seeds 0/1/2}'),
+     (r'\makecell{$\Delta$R\\mean $\pm$ SD}', r'\makecell{Recall change\\mean $\pm$ standard deviation}'),
+     (r'\makecell{$\Delta$P\\mean $\pm$ SD}', r'\makecell{Precision change\\mean $\pm$ standard deviation}'),
+     (r'\makecell{$\Delta$R\\run CI}', r'\makecell{Recall change\\run confidence interval}'), (r'\makecell{$\Delta$P\\run CI}', r'\makecell{Precision change\\run confidence interval}'),
+     (r'\makecell{$\Delta$R\\image CI}', r'\makecell{Recall change\\image confidence interval}'), (r'\makecell{$\Delta$P\\image CI}', r'\makecell{Precision change\\image confidence interval}'),
+     (r'\makecell{Bic.\\$\times$2}', r'\makecell{Bicubic\\$\times$2}'), (r'\makecell{Bic.\\$\times$3}', r'\makecell{Bicubic\\$\times$3}'),
+     (r'\makecell{$\Delta$ SwinIR-S\\$\times$2}', r'\makecell{SwinIR-S $-$ bicubic\\$\times$2}'), (r'\makecell{$\Delta$ SwinIR-S\\$\times$3}', r'\makecell{SwinIR-S $-$ bicubic\\$\times$3}'),
+     (r'\makecell{$\Delta$ DMNet\\$\times$2}', r'\makecell{DMNet $-$ bicubic\\$\times$2}'), (r'\makecell{$\Delta$ DMNet\\$\times$3}', r'\makecell{DMNet $-$ bicubic\\$\times$3}'),
+     (r'\makecell{$\Delta$R SwinIR-S\\$\times$2 / $\times$3}', r'\makecell{Recall change, SwinIR-S\\$\times$2 / $\times$3}'),
+     (r'\makecell{Bic.$-$\\native}', r'\makecell{Bicubic $-$\\native}'), (r'\makecell{SR$-$\\bic.}', r'\makecell{SR $-$\\bicubic}'),
+     (r'\makecell{Median\\native / bic. / SR}', r'\makecell{Median\\native / bicubic / SR}'),
+     (r'& Run CI &', r'& \makecell{Run confidence\\interval} &'),
+     (r'\makecell{GSD\\(mm/px)}', r'\makecell{Ground sampling\\distance (mm per pixel)}'), (r'\makecell{Width$\times$alt.\\(pixel$\cdot$m)}', r'\makecell{Width $\times$ altitude\\(pixel$\cdot$m)}'),
+     (r'\makecell{P10--P90\\(pixels)}', r'\makecell{10th--90th\\percentile (pixels)}'), (r'\makecell{Within-image\\IQR (pixels)}', r'\makecell{Within-image inter-\\quartile range (pixels)}'),
+     (r'\makecell{Im-\\ages}', 'Images'),
+     (r'Alt. & Arm & A0 & A25 & A50 & A100 & A200 & P0 & P25 & P50 & P100 & P200 & F0 & F25 & F50 & F100 & F200 & A50r & A200r \\',
+      r'& & \multicolumn{5}{c}{Any overlap} & \multicolumn{5}{c}{Overlap $\geq$ 10 pixels} & \multicolumn{5}{c}{Overlap $\geq$ 10\% of the component} & \multicolumn{2}{c}{\makecell{Any overlap, area\\filter also for recall}} \\' + '\n'
+      + r'\cmidrule(lr){3-7}\cmidrule(lr){8-12}\cmidrule(lr){13-17}\cmidrule(l){18-19}' + '\n'
+      + r'Altitude & Arm & 0 & 25 & 50 & 100 & 200 & 0 & 25 & 50 & 100 & 200 & 0 & 25 & 50 & 100 & 200 & 50 & 200 \\'),
+     ('Matching rule: A, any overlap (as in the main text); P, overlap of at least 10 pixels; F, overlap of at least 10\\% of the ground-truth component area (recall) or of the predicted component area (precision). The number is the minimum predicted-component area in pixels, applied to precision; r: the area filter is also applied before recall. The main-text setting is A50.',
+      'Matching rule (column groups): any overlap (as in the main text); overlap of at least 10 pixels; overlap of at least 10\\% of the ground-truth component area (recall) or of the predicted component area (precision). The column label is the minimum predicted-component area in pixels, applied to precision; in the last two columns the area filter is also applied before recall. The main-text setting is any overlap with a minimum area of 50 pixels.'),
+     (r'Alt. & Arm & A50 & P50 & F50 & A0 & A200 & F200 & A50r & A200r \\',
+      r'Altitude & Arm & \makecell{Any overlap,\\50 pixels} & \makecell{Overlap $\geq$ 10\\pixels, 50 pixels} & \makecell{Overlap $\geq$ 10\%,\\50 pixels} & \makecell{Any overlap,\\0 pixels} & \makecell{Any overlap,\\200 pixels} & \makecell{Overlap $\geq$ 10\%,\\200 pixels} & \makecell{Any overlap, 50 pixels,\\filter also for recall} & \makecell{Any overlap, 200 pixels,\\filter also for recall} \\'),
+     ('A50 is the main-text setting', 'any overlap with a minimum area of 50 pixels is the main-text setting'),
+     ('R, P: component recall and precision (\\%, mean of three segmenter seeds); $\\Delta$: SR minus bicubic, paired within seed. Rule: $\\Delta$R larger than its seed SD and $\\Delta$P $\\ge -2$ points;',
+      'Recall, precision: component recall and precision (\\%, mean of three segmenter seeds); change: SR minus bicubic, paired within seed. Rule: recall change larger than its seed standard deviation and precision change $\\ge -2$ points;'),
+     ('Run CI: 95\\% percentile interval of 2,000 bootstrap resamples', 'Run confidence interval: 95\\% percentile interval of 2,000 bootstrap resamples'),
+     ('image CI: resampling of test images within the altitude', 'image confidence interval: resampling of test images within the altitude'),
+     ('n.e.: not estimable (one run).', 'Not estimable: one run only.'),
+     ('Every change of outcome comes from $\\Delta$P crossing the $-2$-point margin by at most 0.6 points; the sign of $\\Delta$R never changes',
+      'Every change of outcome comes from the precision change crossing the $-2$-point margin by at most 0.6 points; the sign of the recall change never changes'),
+     (r'\caption{$\Delta$R/$\Delta$P (points, SR minus bicubic, mean of three seeds) under selected matching configurations}', r'\caption{Recall and precision changes (points, SR minus bicubic, mean of three seeds) under selected matching configurations}'),
+     ('$\\Delta$: SR minus bicubic, mean $\\pm$ seed SD.', 'Change: SR minus bicubic, mean $\\pm$ seed standard deviation.'),
+     ('run CI as in Table', 'run confidence interval as in Table'),
+    ]
+    for a, bb in R:
+        assert b.count(a) >= 1, ('LSU de-abbreviation: not found', a[:70])
+        b = b.replace(a, bb)
+    b = b.replace('n.e.', 'not estimable')
+    b = _r.sub(r'(?<![A-Za-z])Alt\.(?![A-Za-z])', 'Altitude', b)
+    b = _r.sub(r'\bCIs\b', 'confidence intervals', b); b = _r.sub(r'\bCI\b', 'confidence interval', b)
+    b = _r.sub(r'\bSD\b', 'standard deviation', b); b = _r.sub(r'\bpx\b', 'pixels', b)
+    b = b.replace('Bic.', 'Bicubic').replace(' bic.', ' bicubic')
+    b = _r.sub(r'\bGSD\b', 'ground sampling distance', b).replace('(ground sampling distance)', '').replace('ground sampling distance: ground sampling distance', 'Ground sampling distance: ground sampling distance')
+    b = _r.sub(r'\bIQR\b', 'interquartile range', b)
+    b = b.replace('. ground sampling distance $=', '. Ground sampling distance $=')
+    for w in ('Recall change', 'Precision change'):
+        b = b.replace(rf'\makecell{{{w}\\mean $\pm$ standard deviation}}', rf'\makecell{{{w}\\mean $\pm$ standard\\deviation}}')
+        b = b.replace(rf'\makecell{{{w}\\run confidence interval}}', rf'\makecell{{{w}\\run confidence\\interval}}')
+        b = b.replace(rf'\makecell{{{w}\\image confidence interval}}', rf'\makecell{{{w}\\image confidence\\interval}}')
+    b = b.replace(r'\makecell{Run confidence\\interval}', r'\makecell{Run\\confidence\\interval}')
+    for cap in ('Per-seed recall and precision differences (SR minus bicubic, $\\times$2)', 'Per-seed recall and precision differences (SR minus bicubic, $\\times$3)',
+                'Recall and precision differences (SR minus bicubic) by altitude band', 'Recall and precision changes (points, SR minus bicubic, mean of three seeds) under selected',
+                'Skeleton coverage within 2 pixels', 'Skeleton coverage within 5 pixels', 'Brush width of the original UAV masks'):
+        j = b.index(cap); i = b.rindex(r'\begin{table}', 0, j); k = b.index(r'\end{table}', j) + len(r'\end{table}')
+        b = b[:i] + '\\begin{landscape}\n' + b[i:k] + '\n\\end{landscape}' + b[k:]
+    cap = 'Predicted width (native pixels) at the same ground-truth centerline points'
+    j = b.index(cap); i = b.rindex(r'\begin{table}', 0, j); k = b.index(r'\end{table}', j) + len(r'\end{table}')
+    blk = b[i:k].replace('& not estimable ', r'& \makecell{not\\estimable} ').replace(r'\begin{tabular}', r'\setlength{\tabcolsep}{2pt}\begin{tabular}', 1)
+    b = b[:i] + blk + b[k:]
+    left = sorted(set(_r.findall(r'(?:Bic\.|bic\.|\bCIs?\b|\bSD\b|\bpx\b|Alt\.|\bR/P\b|\\Delta\$?R|\\Delta\$?P|\bGSD\b|\bIQR\b|n\.e\.|\bA50\b)', b)))
+    print('LSU part, abbreviations left after the pass:', left)
+    return b
+
+body = deabbrev_lsu(body)
+body = body.replace('Arm & Band &', 'Setting & Band &').replace('Altitude & Arm &', 'Altitude & Setting &')
+body = __import__('re').sub(r', so (?=[a-z])', ', and therefore ', body)
+for _a, _b in [
+    ('Outcome of the operational rule under 17 matching', 'Outcome of the screening rule under 17 matching'),
+    ('Recomputing the main-text counts from the stored probability maps reproduced them to within four predicted components (ground-truth counts identical). ', ''),
+    ('Two runs: the resampling has three outcomes, and therefore the interval is the range of the two run values and is descriptive only.',
+     'Two runs only: a bootstrap over two runs has just three possible outcomes, and therefore the interval shown is the range of the two run values and is descriptive only.'),
+    (r'\caption{Component precision--recall curves of the HR-trained U-Net on the UAV test images,',
+     r'\caption{Component precision--recall curves of the U-Net trained on native 3--10\,m images, on the UAV test images,'),
+    ('\\begin{figure}[H]\\centering\n\\includegraphics[width=\\textwidth]{figures/fig_lsu_pr_1113.pdf}',
+     '\\begin{landscape}\n\\begin{figure}[H]\\centering\n\\includegraphics[width=\\linewidth]{figures/fig_lsu_pr_1113.pdf}'),
+    ('\\label{fig:s_lsu_pr}\n\\end{figure}', '\\label{fig:s_lsu_pr}\n\\end{figure}\n\\end{landscape}'),
+    (r'Every change of outcome comes from the precision change crossing the $-2$-point margin by at most 0.6 points; the sign of the recall change never changes (Table~\ref{tab:s_lsu_match_d}).',
+     r'At 40, 75, and 100\,m every change of outcome comes from the precision change crossing the $-2$-point margin; at 25\,m and in the 20--25\,m band at $\times$3 it comes from the recall condition when the minimum area is also applied to recall. Across all 17 configurations (released results file), the recall change switches sign only where it is within 1 point of zero (20\,m at $\times$2 and the 20--25\,m band at $\times$3; selected configurations in Table~\ref{tab:s_lsu_match_d}).'),
+]:
+    assert body.count(_a) >= 1, ('text replacement not found', _a[:60])
+    body = body.replace(_a, _b)
 open(os.path.join(PS, LSU_BODY), 'w', encoding='utf-8').write('% Generated by make_supplementary.py from ' + os.path.basename(LSU_SRC) + '; do not edit.\n' + body + '\n')
 L += [r'\clearpage', r'\section*{Part B: Reanalysis of the UAV evaluation (LSU dataset)}',
       r'\begingroup\setlength{\tabcolsep}{2.6pt}\renewcommand{\arraystretch}{1.05}', rf'\input{{{LSU_BODY}}}', r'\endgroup', '']
 
-# The two internal report files read here and below (reports/15_E5.md and reports/15_E7.md) are not part of
-# this release; their folder name and table column headers are given in English in this copy of the script.
-E5 = open(os.path.join(os.path.dirname(PS), 'reports', '15_E5.md'), encoding='utf-8').read()
+E5 = open(os.path.join(os.path.dirname(PS), 'reports', 'calibration_tables.md'), encoding='utf-8').read()
 def md_tables(txt):
     out, cur = [], []
     for ln in txt.splitlines():
@@ -264,7 +348,7 @@ L += [r'\clearpage', r'\section*{Part A (continued): calibration of the HR-train
       r'panel (b) therefore reports the bins above 0.47 separately. Unsharp: default unsharp mask (radius $s$ HR px, amount 100\%).',
       r'\end{tablenotes}', r'\end{threeparttable}', r'\end{table}', '']
 
-FULL = RESULTS_ROOT + r'\results\rev1113'
+FULL = RESULTS_ROOT + r'\results\revision'
 E2J = json.load(open(os.path.join(FULL, 'e2', 'summary_e2a.json')))
 E2B = json.load(open(os.path.join(OUT, 'c3d_e2_seeds.json')))
 FP = json.load(open(os.path.join(FULL, 'e8', 'fp_scan.json')))
@@ -277,10 +361,8 @@ for ds in E2B:
             for q in QN:
                 assert abs(E2B[ds][ver][s][q]['d'] - E2J[ds][ver]['per_seed'][s][q]) < 1e-6, (ds, ver, s, q)
 
-
 def seed_cell(e, flag):
     return rf"\makecell{{{NUM(e['d'])}{DAG if flag else ''}\\{{}}{CI(*e['ci95'])}\\{{}}{CI(*e['ci90'])}}}"
-
 
 BLOCKS = [('OZ', 'main', DSN['OZ'] + ', all tiles'), ('OZ', 'excl_crackfree', DSN['OZ'] + ', crack-free tiles excluded'), ('YCD', 'main', 'YCD'), ('ST', 'main', 'SteelCrack'),
           ('C5', 'main', 'Crack500'), ('DC', 'main', 'DeepCrack'), ('QR', 'main', 'QRCD, all tiles'), ('QR', 'excl_crackfree', 'QRCD, crack-free tiles excluded')]
@@ -323,6 +405,12 @@ c_rows = []
 for k in ('s0', 's12', 'segformer'):
     v = np.array([r['fp_crackfree_share'] for r in G[k]]) * 100
     c_rows.append(rf"{GN[k]} & {len(v)} & {np.median(v):.2f} & {v.max():.1f} & {int((v > 50).sum())} & {int((v > 20).sum())} \\")
+FPX = json.load(open(os.path.join(OUT, 'c3m_fpscan_extra.json')))
+for k, name in (('deeplabv3plus', r'DeepLabV3+, seed 0: HR-trained, bicubic- and SR-retrained at $\times$3; {\"O}zgenel and QRCD, five folds'),
+                ('segformer_aug', r'SegFormer, seed 0: augmentation-trained; {\"O}zgenel and QRCD, five folds')):
+    v = np.array([r['fp_crackfree_share'] for r in FPX if r['model'] == k]) * 100
+    assert len(v) == (30 if k == 'deeplabv3plus' else 10) and (v <= 20).all()
+    c_rows.append(rf"{name} & {len(v)} & {np.median(v):.2f} & {v.max():.1f} & {int((v > 50).sum())} & {int((v > 20).sum())} \\")
 PN = {'hr': 'HR-trained', 'bic2': r'bicubic-retrained $\times$2', 'bic3': r'bicubic-retrained $\times$3', 'sir2': r'SwinIR-S-retrained $\times$2', 'sir3': r'SwinIR-S-retrained $\times$3',
       'ldm2': r'DMNet-retrained $\times$2', 'ldm3': r'DMNet-retrained $\times$3', 'aug': 'augmentation baseline'}
 hi = sorted([r for r in FP if r['fp_crackfree_share'] > 0.2], key=lambda r: -r['fp_crackfree_share'])
@@ -337,16 +425,16 @@ NOTES_A = (r'\item[] (a) SR $-$ bicubic: HR-trained segmenter with SwinIR-S $\ti
            r'Only {\"O}zgenel and QRCD contain crack-free tiles; the other four datasets have no excluded-tile rows. '
            + DAG + r' Value includes one of the two models flagged in panel (c); the flagged models were not retrained and not removed, and the rows with crack-free tiles excluded use the same models.')
 L += [r'\clearpage', r'\section*{Part A (continued): variation between training seeds}',
-      r'\begin{table}[H]\centering', r'\footnotesize', r'\begin{threeparttable}',
+      r'\begin{table}[H]\centering', r'\footnotesize', r'\setlength{\tabcolsep}{3pt}', r'\begin{threeparttable}',
       r'\caption{Variation between training seeds at $\times$3 on the six datasets (U-Net, three seeds, five folds pooled): '
       r'(a) the three comparisons of Section~V-D per seed, with 95\% and 90\% group-bootstrap intervals, and their mean $\pm$ SD over the seeds ({\"O}zgenel, YCD, SteelCrack on this page; Crack500, DeepCrack, QRCD on the next); '
       r'(b) precision and recall of the four segmenter--input combinations per seed; (c) model-level scan of false positives on crack-free tiles}\label{tab:s_multiseed}',
-      r'\begin{tabular}{@{}llllll@{}}', r'\multicolumn{6}{@{}l@{}}{(a) IoU difference (points); each seed cell gives the value, the 95\% interval, and the 90\% interval} \\', r'\toprule',
+      r'\begin{tabular}{@{}llllll@{}}', r'\multicolumn{6}{@{}l@{}}{(a) IoU difference (points); each seed cell gives the value and its 95\% and 90\% confidence intervals} \\', r'\toprule',
       r'Dataset & Comparison & Seed 0 & Seed 1 & Seed 2 & Mean $\pm$ SD \\', r'\midrule'] + a_rows[1] + \
      [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}[flushleft]\footnotesize', NOTES_A, r'\end{tablenotes}', r'\end{threeparttable}', r'\end{table}', '',
-      r'\begin{table}[H]\centering', r'\footnotesize', r'\begin{threeparttable}', r'\addtocounter{table}{-1}',
+      r'\begin{table}[H]\centering', r'\footnotesize', r'\setlength{\tabcolsep}{3pt}', r'\begin{threeparttable}', r'\addtocounter{table}{-1}',
       r'\caption{(continued) (a) Crack500, DeepCrack, and QRCD}',
-      r'\begin{tabular}{@{}llllll@{}}', r'\multicolumn{6}{@{}l@{}}{(a, continued) IoU difference (points); each seed cell gives the value, the 95\% interval, and the 90\% interval} \\', r'\toprule',
+      r'\begin{tabular}{@{}llllll@{}}', r'\multicolumn{6}{@{}l@{}}{(a, continued) IoU difference (points); each seed cell gives the value and its 95\% and 90\% confidence intervals} \\', r'\toprule',
       r'Dataset & Comparison & Seed 0 & Seed 1 & Seed 2 & Mean $\pm$ SD \\', r'\midrule'] + a_rows[2] + \
      [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}[flushleft]\footnotesize', r'\item[] Notes as on the first page of this table.', r'\end{tablenotes}', r'\end{threeparttable}', r'\end{table}', '',
       r'\begin{table}[H]\centering', r'\footnotesize', r'\begin{threeparttable}', r'\addtocounter{table}{-1}',
@@ -365,7 +453,7 @@ L += [r'\clearpage', r'\section*{Part A (continued): variation between training 
       r'SegFormer models are those of the second-segmenter experiment.',
       r'\end{tablenotes}', r'\end{threeparttable}', r'\end{table}', '']
 
-E7T = [t for t in md_tables(open(os.path.join(os.path.dirname(PS), 'reports', '15_E7.md'), encoding='utf-8').read()) if t[0][0] == 'Dataset'][0]
+E7T = [t for t in md_tables(open(os.path.join(os.path.dirname(PS), 'reports', 'spectrum_matching_tables.md'), encoding='utf-8').read()) if t[0][0] == 'Dataset'][0]
 assert E7T[0][:4] == ['Dataset', 'Scale', 'bic', 'SR'] and len(E7T) == 13, E7T[0]
 E7ARM = {2: ['bic2', 'sir2', 'b2s2', 's2b2'], 3: ['bic3', 'sir3', 'b2s3', 's2b3']}
 E7 = {}
@@ -451,7 +539,7 @@ L += [r'\clearpage', r'\section*{Part A (continued): threshold-independent metri
       r'Best threshold: the probability threshold, on a grid of 64 equal steps, that maximizes the pooled IoU of that dataset and input; it is selected on the test images themselves and is an upper bound for the fixed threshold, not a deployable setting. '
       r'AP: area under the pixel precision--recall curve of the pooled test images over the same 64 thresholds. Intervals: percentile intervals of a group bootstrap (2,000 resamples of source photographs); differences were computed before rounding. '
       r'Last column: the SR gain at the best threshold minus the gain at 0.5; negative values indicate that part of the fixed-threshold gain is a shift of the operating point rather than a change of the ranking of pixels. '
-      + (r'All 72 intervals exclude zero. ' if pos else r'Not all intervals exclude zero. ') +
+      + (r'All 72 CIs exclude zero. ' if pos else r'Not all CIs exclude zero. ') +
       r'The same comparison for SwinIR-S appears as a sentence in Section~V-A of the main text.',
       r'\end{tablenotes}', r'\end{threeparttable}', r'\end{table}', '']
 
@@ -517,7 +605,7 @@ chosen = SSEL['results'][SSEL['chosen']]
 HA = [r'HR', r'\makecell{Bic.\\$\times$2}', r'\makecell{Unsh.\\$\times$2}', r'\makecell{SR\\$\times$2}', r'\makecell{Bic.\\$\times$3}', r'\makecell{Unsh.\\$\times$3}', r'\makecell{SR\\$\times$3}',
       r'\makecell{Bic.-\\retr.\\$\times$3}', r'\makecell{SR-\\retr.\\$\times$3}']
 L += [r'\clearpage', r'\section*{Part A (continued): second segmenter (SegFormer)}',
-      r'\begin{table}[H]\centering', r'\scriptsize', r'\setlength{\tabcolsep}{3pt}', r'\begin{threeparttable}',
+      r'\begin{table}[H]\centering', r'\scriptsize', r'\setlength{\tabcolsep}{3pt}', r'\renewcommand{\arraystretch}{0.9}', r'\begin{threeparttable}',
       r'\caption{Second segmenter, SegFormer with a MiT-B2 encoder, on the six public datasets (five folds pooled, one seed; SR $=$ SwinIR-S): '
       r'(a) IoU (\%) of the HR-trained segmenter for each input and of the two retrained segmenters at $\times$3; '
       r'(b) the five paired comparisons with 95\% and 90\% group-bootstrap intervals and the $\pm$2-point equivalence verdict; (c) values per fold}\label{tab:s_segformer}',
@@ -533,7 +621,7 @@ L += [r'\clearpage', r'\section*{Part A (continued): second segmenter (SegFormer
       rf"The number of iterations was selected once, before any test fold was evaluated, on {DSN['OZ']} only: folds 1--3 of the training folds of test fold 0 were used for training and fold 4 (600 images) for validation, with HR inputs only ({seltxt}); "
       rf"the rule fixed in advance was to take the setting with the highest validation IoU unless it exceeded the 3,000-iteration setting by less than 1.0 point. The selected setting ({chosen['iters']:,} iterations) was then used for all datasets, folds, and retrained models. "
       r'A 3,000-iteration model trained on test fold 0 before this selection served only to detect under-convergence and is not part of any result. '
-      r'One seed (0) per fold; the retraining control was run at $\times$3 only; the realistic-degradation, augmentation, and UAV experiments were not repeated with SegFormer. '
+      r'One seed (0) per fold; the retraining control was run at $\times$3 only. The augmentation-trained SegFormer baseline and the comparison under the realistic degradation are given in Table~\ref{tab:s_segformer_aug}; the single-factor degradation sweep and the UAV experiments were not repeated with SegFormer. '
       r'Information gain: SR-retrained minus bicubic-retrained; retraining gap: HR-trained segmenter with SR input minus bicubic-retrained segmenter (negative values favor retraining). '
       r'Intervals: group bootstrap with the same source-photograph groups as in the main protocol (2,000 resamples); they do not include training variability. '
       rf"Within $\pm$2: {nwithin['info_gain']} of 6 datasets for the information gain, {nwithin['cost']} of 6 for the retraining gap. The corresponding U-Net values are in the main text and in Tables~\ref{{tab:s_srbic}}, \ref{{tab:s_gain}}, and \ref{{tab:s_cost}}.",
@@ -549,6 +637,7 @@ L += [r'\clearpage', r'\section*{Part A (continued): second segmenter (SegFormer
       r'\end{tablenotes}', r'\end{threeparttable}', r'\end{table}', '']
 
 BJ = json.load(open(os.path.join(OUT, 'c3g_segformer_bins.json'), encoding='utf-8'))['bins']
+BJD = json.load(open(os.path.join(OUT, 'c3l_dlv3_bins.json'), encoding='utf-8'))['bins']
 BLAB6 = ['<1', '1-1.5', '1.5-2', '2-3', '3-5', '>5']
 BHEAD = [r'$<$1 px', r'1--1.5 px', r'1.5--2 px', r'2--3 px', r'3--5 px', r'$>$5 px']
 C1 = lambda d: '--' if d is None else (r'\makecell[l]{' + f"{d[0]:+.1f}".replace('-', r'$-$') + r'\\{}' + f"[{d[1]:+.1f}, {d[2]:+.1f}]".replace('-', r'$-$') + '}')
@@ -559,17 +648,28 @@ for ds in DSS:
         s34.append(rf"{DSN[ds] if s == 2 else ''} & $\times${s} & Images & " + ' & '.join(f"{c['n']:,}" for c in cells) + r' \\')
         s34.append(r' & & U-Net & ' + ' & '.join(C1(c['unet']) for c in cells) + r' \\')
         s34.append(r' & & SegFormer & ' + ' & '.join(C1(c['segformer']) for c in cells) + r' \\')
-L += [r'\clearpage', r'\section*{Part A (continued): crack-width dependence of the SR gain for both segmenters}',
+        cd = [BJD[f'{ds}.x{s}.{b}'] for b in BLAB6]
+        assert [c['n'] for c in cd] == [c['n'] for c in cells], (ds, s)
+        s34.append(r' & & DeepLabV3+ & ' + ' & '.join(C1(c['dlv3']) for c in cd) + r' \\')
+L += [r'\clearpage', r'\section*{Part A (continued): crack-width dependence of the SR gain for the three segmenters}',
       r'\begin{table}[H]\centering', r'\scriptsize', r'\setlength{\tabcolsep}{2.2pt}', r'\renewcommand{\arraystretch}{0.88}', r'\begin{threeparttable}',
-      r'\caption{SR (SwinIR-S) minus bicubic upsampling per crack-width bin for the HR-trained U-Net and the HR-trained SegFormer (IoU points, 95\% group-bootstrap interval), '
+      r'\caption{SR (SwinIR-S) minus bicubic upsampling per crack-width bin for the HR-trained U-Net, SegFormer, and DeepLabV3+ (IoU points, 95\% group-bootstrap interval), '
       r'with the number of test images per bin; bins defined as in Figure~2 and Table~\ref{tab:s_bins} (median crack width of the test image in LR pixels), five folds pooled, seed 0}\label{tab:s_bins_seg}',
       r'\begin{tabular}{@{}lllllllll@{}}', r'\toprule',
-      r'Dataset & Scale & & ' + ' & '.join(BHEAD) + r' \\', r'\midrule'] + s34 + \
+      r'Dataset & Scale & & ' + ' & '.join(BHEAD) + r' \\', r'\midrule'] + s34[:24] + \
+     [r'\bottomrule', r'\end{tabular}', r'\end{threeparttable}', r'\end{table}', '',
+      r'\begin{table}[H]\centering', r'\scriptsize', r'\setlength{\tabcolsep}{2.2pt}', r'\renewcommand{\arraystretch}{0.88}', r'\addtocounter{table}{-1}', r'\begin{threeparttable}',
+      r'\caption{(continued) Crack500, DeepCrack, and QRCD}',
+      r'\begin{tabular}{@{}lllllllll@{}}', r'\toprule',
+      r'Dataset & Scale & & ' + ' & '.join(BHEAD) + r' \\', r'\midrule'] + s34[24:] + \
      [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}[flushleft]\footnotesize',
-      r'\item[] The bin of a test image is its median ground-truth crack width in HR pixels divided by the scale factor (the same image-to-bin assignment for both segmenters). '
+      r'\item[] The bin of a test image is its median ground-truth crack width in HR pixels divided by the scale factor (the same image-to-bin assignment for the three segmenters). '
       r'Bins with fewer than 30 images are given without a gain, as in Figure~2. Positive values favor SR. '
-      r'The U-Net point estimates are those of Table~\ref{tab:s_bins} and Figure~2; the intervals of both segmenters were computed here with 2,000 group-bootstrap resamples. '
-      r'SegFormer: one seed, settings as in Table~\ref{tab:s_segformer}.',
+      r'The U-Net point estimates are those of Table~\ref{tab:s_bins} and Figure~2; the intervals of the three segmenters were computed here with 2,000 group-bootstrap resamples. '
+      r'SegFormer and DeepLabV3+: one seed, settings as in Tables~\ref{tab:s_segformer} and \ref{tab:s_dlv3}. '
+      r'Largest gain below 2 LR pixels above the gain at 2--3 LR pixels: 9, 9, and 11 of the 11 assessable combinations for the U-Net, SegFormer, and DeepLabV3+. '
+      r'Criterion fixed before the SegFormer calculation (every reported bin below 2 LR pixels above every reported bin at 3 LR pixels or more, '
+      r'and each of these wider bins below 1 point or with an interval containing zero): 6, 3, and 2 of 11.',
       r'\end{tablenotes}', r'\end{threeparttable}', r'\end{table}', '']
 
 E6R = json.load(open(os.path.join(OUT, 'c3h_e6.json'), encoding='utf-8'))
@@ -599,7 +699,7 @@ E6NOTES = (r'\item[] $\times$3; HR-trained U-Net (seed 0) with bicubic, unsharp-
            r'Unseen types (panel b) were used neither for the SR fine-tuning nor for the augmentation: linear motion blur of length 5 LR px with a random direction per image; defocus (disk) blur of radius 1.5 LR px; Poisson noise at a photon scale of 5 (about 5 gray levels of standard deviation at gray level 128), which is stronger than the Gaussian noise range of the augmentation ($\sigma\leq4$); gamma 0.6 and 1.6. '
            r'Random quantities (noise, motion direction) are seeded by a hash of the image name, so that every input sees the same degraded LR image. '
            r'The SR fine-tuned weights are those of the main text (fine-tuned per fold on degraded pairs of the four training folds). Five folds pooled. '
-           r'Intervals: percentile intervals of a group bootstrap (2,000 resamples of source photographs), conditional on the trained models; one seed and one segmenter, so the values are point estimates with respect to training variability. ')
+           r'Intervals: percentile intervals of a group bootstrap (2,000 resamples of source photographs); single training seed and one segmenter; the CIs reflect the uncertainty over test images conditional on the trained models and do not include the variation between training runs. ')
 def e6table(cap, panel, rows, notes, first=False):
     T = [r'\begin{landscape}']
     if first:
@@ -654,11 +754,11 @@ AG = json.load(open(os.path.join(OUT, 'c3k_segformer_aug.json'), encoding='utf-8
 AJ = AG['summary']
 A_ARMS = ['aug_hr', 'aug_bic{s}', 'aug_dbic{s}', 'aug_sir{s}']
 H_ARMS = ['hrt_hr', 'hrt_bic{s}', 'hrt_sir{s}', 'hrt_dbic{s}', 'hrt_dusm{s}', 'hrt_dsir{s}', 'hrt_dsit{s}']
-CMPA = [('gap_clean', r'SR--Aug gap, clean LR: HR-trained + SR $-$ Aug + bicubic'),
-        ('gap_deg', r'SR--Aug gap, degraded LR: HR-trained + SR $-$ Aug + bicubic'),
-        ('gap_deg_ft', r'SR--Aug gap, degraded LR, fine-tuned SR weights'),
-        ('aug_lr_loss', r'Aug: bicubic LR input $-$ HR input'),
-        ('sr_on_aug', r'Aug: SR input $-$ bicubic input (clean LR)')]
+CMPA = [('gap_clean', r'\makecell[l]{SR--augmentation gap, clean LR:\\HR-trained + SR $-$ augmentation-trained + bicubic}'),
+        ('gap_deg', r'\makecell[l]{SR--augmentation gap, degraded LR:\\HR-trained + SR $-$ augmentation-trained + bicubic}'),
+        ('gap_deg_ft', r'\makecell[l]{SR--augmentation gap, degraded LR,\\fine-tuned SR weights}'),
+        ('aug_lr_loss', r'Augmentation-trained: bicubic LR input $-$ HR input'),
+        ('sr_on_aug', r'Augmentation-trained: SR input $-$ bicubic input (clean LR)')]
 s37a, s37b = [], []
 for ds in DSS:
     S = AJ[ds]
@@ -667,7 +767,7 @@ for ds in DSS:
         s37a.append((DSN[ds] if s_ == '2' else '') + rf" & $\times${s_} & " + ' & '.join(cells) + r' \\')
     for i, (k, name) in enumerate(CMPA):
         s37b.append((DSN[ds] if i == 0 else '') + f" & {name} & " + ' & '.join(f"{NUMZ(S['est'][f'{k}_x{s_}'])} {CI(*S['ci95'][f'{k}_x{s_}'])}" for s_ in ('2', '3')) + r' \\')
-    s37b.append(rf" & Aug $-$ HR-trained, both with HR input & \multicolumn{{2}}{{l}}{{{NUMZ(S['est']['aug_hr_cost'])} {CI(*S['ci95']['aug_hr_cost'])} (independent of the scale factor)}} \\")
+    s37b.append(rf" & Augmentation-trained $-$ HR-trained, both with HR input & \multicolumn{{2}}{{l}}{{{NUMZ(S['est']['aug_hr_cost'])} {CI(*S['ci95']['aug_hr_cost'])} (independent of the scale factor)}} \\")
     if ds != DSS[-1]:
         s37a.append(r'\addlinespace[2pt]'); s37b.append(r'\addlinespace[2pt]')
 AK = AG['checks']
@@ -680,7 +780,7 @@ L += [r'\clearpage', r'\section*{Part A (continued): augmentation-trained SegFor
       r'Dataset & Scale & HR & Bic. & \makecell{Deg.\\bic.} & SR & HR & Bic. & SR & \makecell{Deg.\\bic.} & \makecell{Deg.\\unsh.} & \makecell{Deg.\\SR} & \makecell{Deg. SR\\fine-tuned} \\', r'\midrule'] + s37a + \
      [r'\bottomrule', r'\end{tabular}', r'\end{threeparttable}', r'\par\smallskip', r'\begin{minipage}{\textwidth}\scriptsize\raggedright',
       r'Aug: SegFormer (MiT-B2) trained with the same scale and degradation augmentation as the augmentation-trained U-Net of the main text (Section~IV-B) and with the same schedule as the HR-trained SegFormer (6,000 iterations, peak learning rate $6\times10^{-5}$; no separate selection), five folds, seed 0. '
-      r'HR-trained: the SegFormer of Table~\ref{tab:s_segformer}. Deg.: the realistic degradation of the main text (Gaussian blur, Gaussian noise, and JPEG compression applied to the LR image before upsampling; Section~III-B), with bicubic, unsharp-mask, SR (original weights), and SR (weights fine-tuned per fold on degraded pairs, as in the main text) input. '
+      r'HR-trained: the SegFormer of Table~\ref{tab:s_segformer}. Deg.: the realistic degradation of the main text (Gaussian blur, Gaussian noise, and JPEG compression applied to the LR image before upsampling; Section~III-B), with bicubic, unsharp-mask (bicubic upsampling followed by PIL UnsharpMask with radius $s$ HR px, amount 100\%, threshold 0, i.e. the default unsharp mask of the main protocol, not the tuned one), SR (original weights), and SR (weights fine-tuned per fold on degraded pairs, as in the main text) input. '
       r'The SR--Aug gap follows the definition of the main table (HR-trained segmenter with SR input minus augmentation-trained segmenter with bicubic input; negative values favor the augmentation-trained segmenter). HR values are independent of the scale factor and are printed once. '
       r'Intervals: group bootstrap with the same source-photograph groups as in the main protocol (2,000 resamples); one seed, so they do not include training variability. '
       rf"Under the degradation, the gap is negative with a CI excluding zero in all 12 dataset--scale combinations (absolute size {AK['gap_deg_abs_range_12'][0]:.1f}--{AK['gap_deg_abs_range_12'][1]:.1f} points); with the fine-tuned SR weights it stays negative at $\times$3 on all six datasets ({AK['gap_deg_ft_x3_range'][0]:+.1f} to {AK['gap_deg_ft_x3_range'][1]:+.1f}) with the CI including zero on "
@@ -731,7 +831,7 @@ L += [r'\clearpage', r'\section*{Part A (continued): third segmenter (DeepLabV3+
       rf"With the U-Net settings (3,000 iterations), the first model trained on test fold 0 of {DSN['OZ']} reached an HR-input IoU of 71.5\%, 7.4 points below the U-Net; the schedule was therefore selected once, by the procedure used for SegFormer (training on folds 1--3 of the training folds of test fold 0, validation on fold 4 with HR inputs only), "
       rf"among four candidates ({dseltxt}), with the rule fixed in advance to take the highest validation IoU unless it exceeded the current setting by less than 1.0 point. The selected setting ({dchosen['iters']:,} iterations at peak learning rate {dchosen['peak_lr']:g}) was used for all datasets, folds, and retrained models; the model trained with the U-Net settings is not part of any result. "
       rf"On HR inputs, DeepLabV3+ remained below the U-Net on every dataset, by {min(hrgap.values()):.1f} ({DSN[min(hrgap, key=hrgap.get)]}) to {max(hrgap.values()):.1f} points ({DSN[max(hrgap, key=hrgap.get)]}). "
-      r'One seed (0) per fold; retraining control at $\times$3 only; the crack-width dependence, the realistic-degradation, augmentation, and UAV experiments were not repeated with DeepLabV3+. '
+      r'One seed (0) per fold; retraining control at $\times$3 only; the realistic-degradation, augmentation, and UAV experiments were not repeated with DeepLabV3+; its crack-width dependence is in Table~\ref{tab:s_bins_seg}. '
       r'Information gain: SR-retrained minus bicubic-retrained; retraining gap: HR-trained segmenter with SR input minus bicubic-retrained segmenter (negative values favor retraining). '
       r'Intervals: group bootstrap with the same source-photograph groups as in the main protocol (2,000 resamples); they do not include training variability. '
       rf"Within $\pm$2 (90\% CI): {dwithin['info_gain']} of 6 datasets for the information gain, {dwithin['cost']} of 6 for the retraining gap (QRCD outside). "
@@ -748,6 +848,185 @@ L += [r'\clearpage', r'\section*{Part A (continued): third segmenter (DeepLabV3+
       r'Fold values are given to show the variation between folds; no interval is attached to them.',
       r'\end{tablenotes}', r'\end{threeparttable}', r'\end{table}', '']
 
+IA = json.load(open(os.path.join(OUT, 'c3o_iou_all.json'), encoding='utf-8'))
+CN = {'OZ': 'Ozgenel', 'YCD': 'YCD', 'ST': 'SteelCrack', 'C5': 'Crack500', 'DC': 'DeepCrack', 'QR': 'QRCD'}
+assert abs(IA['SteelCrack.x2']['bicubic'] - IA['SteelCrack.x2']['realesrgan'] - 13.5) < 0.05 and abs(IA['SteelCrack.x3']['bicubic'] - IA['SteelCrack.x3']['realesrgan'] - 13.8) < 0.05
+F1 = lambda v: f'{v:.1f}'
+s39a, s39b = [], []
+for ds in DSS:
+    for sc in (2, 3):
+        c = IA[f'{CN[ds]}.x{sc}']; lab = DSN[ds] if sc == 2 else ''
+        s39a.append(rf'{lab} & $\times${sc} & ' + ' & '.join(F1(c[k]) for k in ('hr', 'bicubic', 'unsharp', 'swinir_s', 'swinir_s_finetuned', 'dmnet', 'dmnet_finetuned', 'realesrgan', 'aug_hr', 'aug_bicubic', 'aug_swinir_s')) + r' \\')
+        s39b.append(rf'{lab} & $\times${sc} & ' + ' & '.join(F1(c[k]) for k in ('deg_bicubic', 'deg_unsharp', 'deg_swinir_s', 'deg_swinir_s_finetuned', 'deg_dmnet', 'deg_dmnet_finetuned', 'aug_deg_bicubic'))
+                    + ' & ' + ' & '.join(F1(c[k]) for k in ('deg_bicubic_fold0', 'deg_unsharp_fold0', 'deg_swinir_s_fold0', 'deg_realesrgan_fold0')) + r' \\')
+L += [r'\clearpage', r'\section*{Part A (continued): IoU of every input of the main protocol}',
+      r'\begin{table}[H]\centering', r'\footnotesize', r'\setlength{\tabcolsep}{3.2pt}', r'\begin{threeparttable}',
+      r'\caption{IoU (\%) of every input of the main protocol on the six public datasets (five folds pooled, seed 0): (a) HR and clean LR inputs, HR-trained U-Net and augmentation-trained U-Net; (b) LR inputs with the realistic degradation, with the original and the fine-tuned SR weights}\label{tab:s_iouall}',
+      r'\scriptsize', r'\setlength{\tabcolsep}{2.2pt}', r'\begin{tabular}{@{}llrrrrrrrrrrr@{}}', r'\multicolumn{13}{@{}l@{}}{(a) HR and clean LR inputs} \\', r'\toprule',
+      r' & & \multicolumn{8}{c}{HR-trained U-Net} & \multicolumn{3}{c}{Augmentation-trained U-Net} \\', r'\cmidrule(lr){3-10}\cmidrule(l){11-13}',
+      r'Dataset & Scale & HR & Bicubic & \makecell{Unsharp\\mask} & SwinIR-S & \makecell{SwinIR-S\\fine-tuned} & DMNet & \makecell{DMNet\\fine-tuned} & \makecell{Real-\\ESRGAN} & HR & Bicubic & SwinIR-S \\', r'\midrule'] + s39a + \
+     [r'\bottomrule', r'\end{tabular}', r'\par\medskip',
+      r'\scriptsize', r'\setlength{\tabcolsep}{2.2pt}', r'\begin{tabular}{@{}llrrrrrrrrrrr@{}}', r'\multicolumn{13}{@{}l@{}}{(b) LR inputs with the realistic degradation} \\', r'\toprule',
+      r' & & \multicolumn{6}{c}{HR-trained U-Net, five folds} & \makecell{Augmentation-\\trained U-Net} & \multicolumn{4}{c}{HR-trained U-Net, fold 0 only} \\',
+      r'\cmidrule(lr){3-8}\cmidrule(lr){9-9}\cmidrule(l){10-13}',
+      r'Dataset & Scale & Bicubic & \makecell{Unsharp\\mask} & SwinIR-S & \makecell{SwinIR-S\\fine-tuned} & DMNet & \makecell{DMNet\\fine-tuned} & Bicubic & Bicubic & \makecell{Unsharp\\mask} & SwinIR-S & \makecell{Real-\\ESRGAN} \\',
+      r'\midrule'] + s39b + \
+     [r'\bottomrule', r'\end{tabular}', r'\begin{tablenotes}[flushleft]\footnotesize',
+      r'\item[] IoU accumulated over the test images of the five folds (seed 0), computed from the released per-image files; the bicubic and SwinIR-S values of the HR-trained U-Net, '
+      r'the bicubic values of the augmentation-trained U-Net on clean inputs, and the degraded SR--augmentation gap equal those of Table~4 of the main text. Unsharp mask: radius $s$ HR pixels, amount 100\%. '
+      r'HR values do not depend on the scale factor and are repeated in both rows. Fine-tuned: SR weights fine-tuned per fold on degraded pairs (Section~IV-C); in (a) they are applied to clean inputs (the cost of fine-tuning, Section~V-F). Real-ESRGAN was evaluated on degraded inputs on fold 0 only, and therefore the last four columns of (b) give fold 0 for '
+      r'bicubic, unsharp mask, SwinIR-S, and Real-ESRGAN; they are not comparable with the five-fold columns. Differences quoted in the main text were computed before rounding. '
+      r'The no-degradation row of Table~\ref{tab:s_degsweep} comes from a separate evaluation run and differs from (a) by at most 0.01 points, and therefore a few values round differently.',
+      r'\end{tablenotes}', r'\end{threeparttable}', r'\end{table}', '']
+UX = json.load(open(os.path.join(OUT, 'c3p_uav_extra.json'), encoding='utf-8'))
+MS = lambda v: f'{np.mean(v):.1f} $\\pm$ {np.std(v, ddof=1):.1f}'
+s40a = []
+for sc in (2, 3):
+    sy = UX['synthetic']
+    s40a.append(rf'$\times${sc} & ' + ' & '.join(MS(sy[f'{m}{sc}']) for m in ('bic', 'sir', 'ldm')) + ' & '
+                + ' & '.join(f"{sy[f'{m}{sc}_minus_bic'][0]:+.1f} $\\pm$ {sy[f'{m}{sc}_minus_bic'][1]:.1f}" for m in ('sir', 'ldm')) + r' \\')
+PNAME = [('native|1', 'Native'), ('bicubic|2', r'Bicubic $\times$2'), ('swinir_s|2', r'SwinIR-S $\times$2'), ('dmnet|2', r'DMNet $\times$2'),
+         ('swinir_s_ft|2', r'SwinIR-S fine-tuned $\times$2'), ('dmnet_ft|2', r'DMNet fine-tuned $\times$2'),
+         ('bicubic|3', r'Bicubic $\times$3'), ('swinir_s|3', r'SwinIR-S $\times$3'), ('dmnet|3', r'DMNet $\times$3'),
+         ('swinir_s_ft|3', r'SwinIR-S fine-tuned $\times$3'), ('dmnet_ft|3', r'DMNet fine-tuned $\times$3')]
+s40b = [rf"{nm} & {UX['pooled_15_25'][k][0]:.1f} & {UX['pooled_15_25'][k][1]:.1f} \\" for k, nm in PNAME]
+ALT = sorted(UX['native_recall'], key=int)
+L += [r'\clearpage', r'\section*{Part B (continued): UAV values quoted in the main text}',
+      r'\begin{table}[H]\centering', r'\footnotesize', r'\begin{threeparttable}',
+      r'\caption{UAV component recall and precision (\%) quoted in Section~V-H: (a) bicubically downsampled 3--10\,m test tiles; (b) native test images pooled over 15, 20, and 25\,m, including the SR models fine-tuned on the LSU degradation; (c) native component recall and precision per altitude}\label{tab:s_uavextra}',
+      r'\begin{tabular}{@{}lrrrrr@{}}', r'\multicolumn{6}{@{}l@{}}{(a) Downsampled 3--10\,m test tiles, component recall (mean $\pm$ standard deviation over three seeds)} \\', r'\toprule',
+      r'Scale & Bicubic & SwinIR-S & DMNet & SwinIR-S $-$ bicubic & DMNet $-$ bicubic \\', r'\midrule'] + s40a + \
+     [r'\bottomrule', r'\end{tabular}', r'\par\medskip',
+      r'\begin{tabular}{@{}lrr@{}}', r'\multicolumn{3}{@{}l@{}}{(b) Native images, 15--25\,m pooled (mean of three seeds)} \\', r'\toprule',
+      r'Input & Component recall & Component precision \\', r'\midrule'] + s40b + \
+     [r'\bottomrule', r'\end{tabular}', r'\par\medskip',
+      r'\begin{tabular}{@{}l' + 'r' * len(ALT) + r'@{}}', r'\multicolumn{' + str(len(ALT) + 1) + r'}{@{}l@{}}{(c) Native component recall and precision by altitude (mean of three seeds)} \\', r'\toprule',
+      r'Altitude (m) & ' + ' & '.join(str(a) for a in ALT) + r' \\', r'\midrule',
+      r'Recall & ' + ' & '.join(f"{UX['native_recall'][a]:.1f}" for a in ALT) + r' \\',
+      r'Precision & ' + ' & '.join(f"{UX['native_precision'][a]:.1f}" for a in ALT) + r' \\', r'\bottomrule', r'\end{tabular}',
+      r'\begin{tablenotes}[flushleft]\footnotesize',
+      r'\item[] U-Net trained on native 3--10\,m images (Section~IV-F). (a) Test tiles of the 3--10\,m images downsampled bicubically and upsampled again, as in the main protocol of the public datasets. '
+      r'(b) Counts summed over the three altitudes for each seed, then the mean of the three seeds; component recall and precision as defined in Section~IV-F (predicted components of at least 50 pixels). '
+      r'Fine-tuned: SR models fine-tuned on the degradation calibrated on the LSU training images (Section~IV-F). (b) and (c) are computed from the released per-altitude counts. At 50--100\,m the precision of all inputs (native, bicubic, and the two SR models at both scales) lies between 8.9 and 17.7\%.',
+      r'\end{tablenotes}', r'\end{threeparttable}', r'\end{table}', '']
 L += [r'\end{document}']
-open(os.path.join(PS, 'supplementary_1113.tex'), 'w', encoding='utf-8').write('\n'.join(L))
+import re as _re
+_txt = '\n'.join(L)
+_n0 = len(_re.findall(r'\binterval', _txt))
+_txt = _re.sub(r'\b(bootstrap) interval(s?)\b', r'\1 confidence interval\2', _txt)
+_txt = _re.sub(r'(\d+\\% )interval(s?)\b', r'\1CI\2', _txt)
+_txt = _txt.replace('Intervals are percentile intervals of', 'Confidence intervals (CIs) are percentile intervals of')
+_txt = _txt.replace('Intervals and $p$-values quantify', 'CIs and $p$-values quantify')
+_txt = _re.sub(r'(?<![A-Za-z\\-])Intervals: ', 'CIs: ', _txt)
+_txt = _txt.replace('with overlapping intervals', 'with overlapping CIs').replace('the intervals of the inputs overlap', 'the CIs of the inputs overlap')
+_txt = _re.sub(r'\bthe intervals of the three segmenters\b', 'the CIs of the three segmenters', _txt)
+_txt = _re.sub(r'\bno interval is attached\b', 'no CI is attached', _txt)
+print('interval wording pass:', _n0, '->', len(_re.findall(r'\binterval', _txt)), 'remaining "interval" tokens (percentile intervals of ... kept as the definition of a CI)')
+_H = [
+ (r'\makecell{Bic.-\\retr.\\$\times$3}', r'\makecell{Bicubic-\\retrained\\$\times$3}'),
+ (r'\makecell{SR-\\retr.\\$\times$3}', r'\makecell{SR-\\retrained\\$\times$3}'),
+ (r'\makecell{Info.\\gain}', r'\makecell{Information\\gain}'),
+ (r'\makecell{SR $-$ bic.\\$\times$2}', r'\makecell{SR $-$\\bicubic\\$\times$2}'),
+ (r'\makecell{SR $-$ bic.\\$\times$3}', r'\makecell{SR $-$\\bicubic\\$\times$3}'),
+ (r'\makecell{SR $-$ unsh.\\$\times$3}', r'\makecell{SR $-$\\unsharp\\$\times$3}'),
+ (r'\makecell{Deg.\\bic.}', r'\makecell{Degraded\\bicubic}'), (r'\makecell{Deg.\\unsh.}', r'\makecell{Degraded\\unsharp}'),
+ (r'\makecell{Deg.\\SR}', r'\makecell{Degraded\\SR}'), (r'\makecell{Deg. SR\\fine-tuned}', r'\makecell{Degraded SR\\fine-tuned}'),
+ (r'\makecell{Within $\pm$2\\(90\% CI)}', r'\makecell{Within $\pm$2\\(90\% confidence\\interval)}'),
+ (r'\makecell{Aug $-$ SR\\fine-tuned}', r'\makecell{Augmentation-trained\\$-$ SR fine-tuned}'),
+ (r'& Aug $-$ SR &', r'& \makecell{Augmentation-\\trained $-$ SR} &'),
+ (r'& \makecell{SR\\fine-tuned} & Aug &', r'& \makecell{SR\\fine-tuned} & \makecell{Augmentation-\\trained} &'),
+ (r'\multicolumn{4}{c}{Aug SegFormer, by input}', r'\multicolumn{4}{c}{Augmentation-trained SegFormer, by input}'),
+ (r'and of the augmentation-trained U-Net with bicubic input (Aug), with four paired differences', r'and of the augmentation-trained U-Net with bicubic input, with four paired differences'),
+ (r'Augmentation-trained SegFormer baseline (Aug) and the HR-trained SegFormer', r'Augmentation-trained SegFormer baseline and the HR-trained SegFormer'),
+ (r'(Aug: augmentation-trained U-Net with bicubic input; ', r'(augmentation-trained U-Net with bicubic input; '),
+ ('Aug: the augmentation-trained U-Net (seed 0) with bicubic input.', 'Augmentation-trained: the augmentation-trained U-Net (seed 0) with bicubic input.'),
+ ('Aug: SegFormer (MiT-B2) trained with', 'Augmentation-trained: SegFormer (MiT-B2) trained with'),
+ ('Mean $\\pm$ SD', '\\makecell{Mean $\\pm$\\\\standard deviation}'),
+ ('The SR--Aug gap follows', 'The SR--augmentation gap follows'), ('Negative values of the SR--Aug gap favor', 'Negative values of the SR--augmentation gap favor'),
+ ('(a) ECE (\\%)', '(a) Expected calibration error (\\%)'), (r'\multicolumn{4}{c}{ECE}', r'\multicolumn{4}{c}{Expected calibration error}'),
+ ('and ECE (\\%)}', 'and expected calibration error (\\%)}'), ('best threshold and ECE for the same four inputs', 'best threshold and expected calibration error for the same four inputs'),
+ ('in pixel average precision (AP), with', 'in pixel average precision, with'), ('IoU points and AP points;', 'IoU points and average-precision points;'),
+ ('& AP &', '& Average precision &'), ('width MAE and bias (HR pixels)', 'mean absolute width error and bias (HR pixels)'),
+ (r'\multicolumn{2}{c}{Width MAE}', r'\multicolumn{2}{c}{Mean absolute width error}'), ('pixels in width MAE (', 'pixels in the mean absolute width error ('),
+ ('Confidence intervals (CIs) are percentile intervals', 'Confidence intervals are percentile intervals'),
+ ('True width (px)', 'True width (pixels)'),
+]
+for _a, _b in _H:
+    assert _txt.count(_a) >= 1, ('de-abbreviation: not found', _a[:60])
+    _txt = _txt.replace(_a, _b)
+_txt = _txt.replace('Bic.', 'Bicubic').replace('Unsh.', 'Unsharp')
+_txt = _re.sub(r'\bCIs\b', 'confidence intervals', _txt); _txt = _re.sub(r'\bCI\b', 'confidence interval', _txt)
+_txt = _re.sub(r'(?<![A-Za-z])confidence intervals: ', 'Confidence intervals: ', _txt)
+_txt = _txt.replace('confidence intervals and $p$-values quantify', 'Confidence intervals and $p$-values quantify')
+_txt = _re.sub(r'\bSD\b', 'standard deviation', _txt); _txt = _re.sub(r'\bECE\b', 'expected calibration error', _txt)
+_txt = _re.sub(r'\bAP\b', 'average precision', _txt); _txt = _re.sub(r'\bMAE\b', 'mean absolute error', _txt)
+_txt = _re.sub(r'\bpx\b', 'pixels', _txt).replace('$<$1 pixels', '$<$1 pixel').replace(' 1 pixels', ' 1 pixel')
+for _cap in (r'\caption{(continued) (c) SegFormer values per test fold', r'\caption{(continued) (c) DeepLabV3+ values per test fold'):
+    _j = _txt.index(_cap); _i = _txt.rindex(r'\begin{table}[H]', 0, _j); _k = _txt.index(r'\end{table}', _j) + len(r'\end{table}')
+    _blk = _txt[_i:_k].replace(r'\setlength{\tabcolsep}{1.8pt}', r'\setlength{\tabcolsep}{3pt}')
+    _txt = _txt[:_i] + '\\begin{landscape}\n' + _blk + '\n\\end{landscape}' + _txt[_k:]
+_left = sorted(set(_re.findall(r'\b(?:Aug|Bic\.|Unsh\.|Skel\.|retr\.|unsh\.|bic\.|Info\.|Deg\.|GT|ft|orig\.|deg\.|CI|CIs|SD|MAE|ECE|AP|px|MACs|GSD|TTA|Params|Interp\.)\b', _txt)))
+print('abbreviations left after the pass:', _left)
+for _a, _b in [('(a) expected calibration error (expected calibration error, \\%)', '(a) expected calibration error (\\%)'), ('test-time-augmentation passes. expected calibration error with', 'test-time-augmentation passes. Expected calibration error with'), ('are not separated. expected calibration error:', 'are not separated. Expected calibration error:'), ('not a deployable setting. average precision:', 'not a deployable setting. Average precision:'), ('the 1-pixels line', 'the 1-pixel line'), ('\\item[] Motion blur: linear, length 5 LR pixels,', '\\item[] In parts (a) and (b), the last two difference columns are augmentation-trained minus SR, and positive values therefore favor the augmentation-trained segmenter (the opposite sign of the SR--augmentation gap of the main table). Motion blur: linear, length 5 LR pixels,')]:
+    _txt = _txt.replace(_a, _b)
+_o = '``--: the 1-pixel line disappears for some offsets under anti-aliasing. '
+assert _txt.count(_o) == 2
+_txt = _txt.replace(_o, '', 1).replace(_o, 'A dash means that the 1-pixel line disappears for some offsets under anti-aliasing. ', 1)
+for _a, _b in [('The scan covers every model of these two datasets evaluated so far; no model was retrained or excluded because of the scan. ',
+                'The scan covers every model of these two datasets evaluated in this study. No model was retrained or excluded because of the scan. '),
+               ('served only to detect under-convergence and is not part of any result. ', 'served only to detect under-convergence and was not used in any reported result. '),
+               ('the model trained with the U-Net settings is not part of any result. ', 'the model trained with the U-Net settings was not used in any reported result. '),
+               ('of the fold that holds its source photograph, so that no tile is seen by the model that evaluates it; five folds. ',
+                'of the fold that holds its source photograph (five folds), and no tile was seen in training by the model that evaluated it. '),
+               ('Deg.: the realistic degradation of the main text', 'Degraded: the realistic degradation of the main text')]:
+    assert _txt.count(_a) == 1, ('text replacement not found', _a[:60])
+    _txt = _txt.replace(_a, _b)
+_txt = _txt.replace('seeded by a hash of the image name, so that every input sees', 'seeded by a hash of the image name, and every input therefore sees')
+_txt = _txt.replace('(2,000 resamples); one seed, so they do not include training variability', '(2,000 resamples). With one seed, they do not include training variability')
+_txt = _re.sub(r', so (?=[a-z])', ', and therefore ', _txt)
+for _a, _b in [
+    ('they enter the IoU through false-positive pixels only.',
+     r'they enter the IoU mainly through false-positive pixels. On {\"O}zgenel, 10 of the 427 crack-free tiles contain 1--19 crack pixels; the false-alarm analyses (Tables~\ref{tab:s_multiseed}c and \ref{tab:s_crackfree_all}) use the 417 tiles without any crack pixel. All 105 crack-free tiles of QRCD contain no crack pixel.'),
+    ('and therefore crack-free tiles contribute only false-positive pixels.',
+     r'and therefore crack-free tiles contribute almost only false-positive pixels (10 of the 427 crack-free tiles of {\"O}zgenel contain 1--19 crack pixels).'),
+    (r'the main protocol retained a random 15\% of them,',
+     r'the main protocol retained 417 of them (its random 15\% of the tiles with fewer than 20 crack pixels gave 427 tiles on {\"O}zgenel, of which 10 contain 1--19 crack pixels and are not used here),'),
+]:
+    assert _txt.count(_a) == 1, ('text replacement not found', _a[:60])
+    _txt = _txt.replace(_a, _b)
+_a = 'Five folds pooled. '
+assert _txt.count(_a) == 1, ('text replacement not found', _a)
+_txt = _txt.replace(_a, _a + 'Positive values in the last two columns favor the augmentation-trained segmenter. ')
+for _a, _b in [
+    (r'At $\pm$1 the width of the 90\% confidence intervals of QRCD, YCD, and DeepCrack (1.0--2.1 points) exceeds the margin, and therefore equivalence cannot be shown there irrespective of the point estimate.',
+     r'At $\pm$1, {\"O}zgenel is outside the margin in six of the eight rows.'),
+    (r'All eight $\times$4 differences remain significant', r'All 12 $\times$4 differences remain significant'),
+    (r'\item[] Counts are image pairs. Pairs within the same source group are excluded by construction (same fold).',
+     r'\item[] Counts are image pairs among the perceptual-hash candidates (Hamming distance of at most 10); Table~\ref{tab:s_duplist} lists the pairs found by comparing the thumbnails of all image pairs. Pairs within the same source group are excluded by construction (same fold).'),
+    (r'\item[] The seven {\"O}zgenel pairs are the same photographs',
+     r'\item[] The pairs of this table were found by comparing the thumbnails of all image pairs of a dataset (normalised cross-correlation of at least 0.95), not only the perceptual-hash candidates of Table~\ref{tab:s_dup}, and therefore include five SteelCrack pairs that the hash pre-selection did not return. The seven {\"O}zgenel pairs are the same photographs'),
+    ('The scan covers every model of these two datasets evaluated in this study. ',
+     'The scan covers all 210 {\\"O}zgenel and QRCD models of the three segmenters evaluated in this study. '),
+]:
+    assert _txt.count(_a) == 1, ('text replacement not found', _a[:60])
+    _txt = _txt.replace(_a, _b)
+_RG = lambda w: '>{\\raggedright\\arraybackslash}p{' + w + '}'
+for _a, _b in [
+    (r'\begin{tabular}{@{}llp{2.6cm}rlllp{2.6cm}@{}}', r'\begin{tabular}{@{}ll' + _RG('2.6cm') + r'rlll' + _RG('2.6cm') + r'@{}}'),
+    (r'\begin{tabular}{@{}p{2.1cm}p{1.4cm}lp{3.4cm}p{2.6cm}p{2.6cm}p{1.6cm}@{}}',
+     r'\begin{tabular}{@{}' + _RG('2.1cm') + _RG('1.4cm') + 'l' + _RG('3.4cm') + _RG('2.6cm') + _RG('2.6cm') + _RG('1.6cm') + r'@{}}'),
+]:
+    assert _txt.count(_a) == 1, ('text replacement not found', _a)
+    _txt = _txt.replace(_a, _b)
+for _a, _b in [
+    ('A 3,000-iteration model trained on test fold 0 before this selection served only to detect under-convergence and was not used in any reported result.',
+     'An earlier 3,000-iteration model (test fold 0) was used only to check for under-convergence; it does not enter any reported result.'),
+    ('); the rule fixed in advance was to take the setting with the highest validation IoU unless', '). The rule, fixed in advance, was to take the setting with the highest validation IoU unless'),
+    ('), with the rule fixed in advance to take the highest validation IoU unless', '). The rule, fixed in advance, was to take the setting with the highest validation IoU unless'),
+    ('comes from a separate evaluation run and differs from (a) by at most 0.01 points, and therefore a few values round differently.',
+     'comes from a separate evaluation run. It differs from (a) by at most 0.01 points, and therefore a few values round differently.'),
+]:
+    assert _txt.count(_a) == 1, ('text replacement not found', _a[:60])
+    _txt = _txt.replace(_a, _b)
+open(os.path.join(PS, 'supplementary_1113.tex'), 'w', encoding='utf-8').write(_txt)
 print('->', os.path.join(PS, 'supplementary_1113.tex'), len(L), 'lines')

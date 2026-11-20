@@ -39,12 +39,10 @@ from PIL import Image
 
 import uav_core as U
 
-
 def _jpeg(lr, rng):
     buf = io.BytesIO()
     Image.fromarray(np.clip(lr, 0, 255).round().astype(np.uint8)).save(buf, 'JPEG', quality=rng.randint(70, 95))
     return Image.open(io.BytesIO(buf.getvalue())).convert('RGB')
-
 
 def blur_deg(hr, s, rng):
     lr = np.asarray(hr.resize((hr.width // s, hr.height // s), Image.BICUBIC), np.float32)
@@ -64,14 +62,12 @@ def blur_deg(hr, s, rng):
     lr = lr + np.random.default_rng(rng.randrange(2 ** 31)).normal(0, rng.uniform(0, 2), lr.shape)
     return _jpeg(lr, rng)
 
-
 def isp_deg(hr, s, rng):
     lr = np.asarray(hr.resize((hr.width // s, hr.height // s), Image.BICUBIC))
     h = rng.uniform(4, 8)
     d = cv2.fastNlMeansDenoisingColored(np.ascontiguousarray(lr), None, h, h, 5, 15).astype(np.float32)
     d = d + rng.uniform(0.3, 1.0) * (d - cv2.GaussianBlur(d, (0, 0), 1.0))
     return _jpeg(d, rng)
-
 
 def cmd_pairs(a):
     src, out = Path(a.tiles), Path(a.pairs)
@@ -89,7 +85,6 @@ def cmd_pairs(a):
         for s in (2, 3):
             (isp_deg if rng.random() < 0.5 else blur_deg)(hr, s, rng).save(out / f'real{s}' / f)
     print('pairs', len(names), flush=True)
-
 
 def cmd_finetune(a):
     import torch
@@ -153,7 +148,6 @@ def cmd_finetune(a):
     torch.save({'params_ema': ema.state_dict()}, out / 'last.pth')
     json.dump({'iters': a.iters, 'time_s': time.time() - t0}, open(out / 'done.json', 'w'))
 
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -176,7 +170,6 @@ def main():
     f.add_argument('--seed', type=int, default=0)
     a = ap.parse_args()
     {'pairs': cmd_pairs, 'finetune': cmd_finetune}[a.cmd](a)
-
 
 if __name__ == '__main__':
     main()

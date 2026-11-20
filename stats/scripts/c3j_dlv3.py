@@ -1,5 +1,5 @@
 """c3j_dlv3.py — numbers for Supplementary Table S38 (DeepLabV3+ with MobileNetV2 encoder) and a
-cell-by-cell check of the DeepLabV3+ block of tab_seg2.tex against results/rev1113/e1_dlv3mb2/summary.json.
+cell-by-cell check of the DeepLabV3+ block of tab_seg2.tex against results/revision/e1_dlv3mb2/summary.json.
 Per-fold values are recomputed from the per-image npz files; the pooled values are asserted against summary.json (1e-6).
 Intervals (95%, 90%) are taken from summary.json (group bootstrap, 2,000 resamples, seed 0).
 Also checks the ranges quoted in the main text and the HR IoU difference to the U-Net (tab_gain.tex HR column).
@@ -13,15 +13,14 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, 'out')
 PS = PAPER_SRC + r''
-E1 = RESULTS_ROOT + r'\results\rev1113\e1_dlv3mb2'
-SEL = RESULTS_ROOT + r'\results\rev1113\e1_select\dlv3mb2_select.json'
+E1 = RESULTS_ROOT + r'\results\revision\e1_dlv3mb2'
+SEL = RESULTS_ROOT + r'\results\revision\e1_select\dlv3mb2_select.json'
 DSS = ['OZ', 'YCD', 'ST', 'C5', 'DC', 'QR']
 ARMS = ['hr', 'bic2', 'usm2', 'sir2', 'bic3', 'usm3', 'sir3', 'ret_bic3', 'ret_sir3']
 CMP = {'sr_bic2': ('sir2', 'bic2'), 'sr_bic3': ('sir3', 'bic3'), 'sr_usm3': ('sir3', 'usm3'), 'info_gain': ('ret_sir3', 'ret_bic3'), 'cost': ('sir3', 'ret_bic3')}
 SJ = json.load(open(os.path.join(E1, 'summary.json')))
 iou = lambda IU: IU[:, 0].sum() / IU[:, 1].sum() * 100
 DSX = {'{\\"O}zgenel': 'OZ', 'YCD': 'YCD', 'SteelCrack': 'ST', 'Crack500': 'C5', 'DeepCrack': 'DC', 'QRCD': 'QR'}
-
 
 def fold_arrays(ds, f):
     zh = np.load(f'{E1}/{ds}_hr_f{f}_s0.npz', allow_pickle=True)
@@ -32,7 +31,6 @@ def fold_arrays(ds, f):
     X = {a: zh['rows'][:, Ah.index(a), :2] for a in ARMS[:7]}
     X['ret_bic3'] = zb['rows'][:, Ab.index('bic3'), :2]; X['ret_sir3'] = zs['rows'][:, As.index('sir3'), :2]
     return X, zh['stems'].tolist()
-
 
 def unet_hr_from_tab_gain():
     """HR column of the HR-trained block of tab_gain.tex (one decimal, as printed in the paper)."""
@@ -48,7 +46,6 @@ def unet_hr_from_tab_gain():
     assert len(out) == 6, out
     assert out == {'OZ': 80.7, 'YCD': 74.1, 'ST': 77.2, 'C5': 63.9, 'DC': 75.6, 'QR': 49.4}, out
     return out
-
 
 def main():
     R = {'summary': SJ, 'folds': {}, 'equiv_pm2': {}, 'tab_seg2_check': [], 'select': json.load(open(SEL)), 'checks': {}}
@@ -116,7 +113,6 @@ def main():
     for ds in DSS:
         print(ds, 'equiv±2 (90% CI):', R['equiv_pm2'][ds], ' per-fold SR-bic x3:', [f"{r['cmp']['sr_bic3']:+.2f}" for r in R['folds'][ds]],
               ' IG:', [f"{r['cmp']['info_gain']:+.2f}" for r in R['folds'][ds]], ' cost:', [f"{r['cmp']['cost']:+.2f}" for r in R['folds'][ds]])
-
 
 if __name__ == '__main__':
     main()

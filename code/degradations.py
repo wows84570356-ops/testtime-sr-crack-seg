@@ -24,7 +24,6 @@ import numpy as np
 CONDITIONS = (['clean'] + [f'blur{v}' for v in ('0.3', '0.6', '0.9', '1.2')] + [f'noise{v}' for v in (2, 5, 10)]
               + [f'jpeg{v}' for v in (95, 85, 70, 50)] + ['motion5', 'defocus1.5', 'poisson5', 'gamma0.6', 'gamma1.6'])
 
-
 def degrade(lr, cond, seed):
     import cv2
     from PIL import Image
@@ -60,7 +59,6 @@ def degrade(lr, cond, seed):
         raise KeyError(cond)
     return np.clip(np.round(a), 0, 255).astype(np.uint8)
 
-
 def realistic_degradation(lr, seed, sigma_blur=0.6, sigma_noise=2.0, jpeg_quality=85):
     """The fixed degradation of the main experiments: blur -> noise -> JPEG, all on the LR image."""
     import cv2
@@ -71,7 +69,6 @@ def realistic_degradation(lr, seed, sigma_blur=0.6, sigma_noise=2.0, jpeg_qualit
     buf = io.BytesIO()
     Image.fromarray(a).save(buf, 'JPEG', quality=jpeg_quality)
     return np.asarray(Image.open(io.BytesIO(buf.getvalue())).convert('RGB'))
-
 
 if __name__ == '__main__':
     rng = np.random.default_rng(0)

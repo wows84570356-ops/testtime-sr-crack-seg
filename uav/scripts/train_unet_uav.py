@@ -33,7 +33,6 @@ import uav_core as U
 
 GROUPS = {'uav_3_Meter', 'uav_6_Meter', 'uav_10_Meter'}
 
-
 def cmd_tiles(a):
     random.seed(0)
     rows = [r for r in U.read_split(a.split_csv) if r['group'] in GROUPS]
@@ -69,7 +68,6 @@ def cmd_tiles(a):
         print('\n'.join(sorted(names)))
     print('training images', len({n.rsplit('_', 2)[0] for n in names}), '| training tiles', n_train, flush=True)
 
-
 class Tiles(torch.utils.data.Dataset):
     def __init__(self, root, train=False, seed=0):
         self.img, self.mask = Path(root) / 'img', Path(root) / 'mask'
@@ -90,12 +88,10 @@ class Tiles(torch.utils.data.Dataset):
                 img, m = img[:, ::-1], m[:, ::-1]
         return U.norm(img), torch.from_numpy(m[None].copy())
 
-
 def loss_fn(logits, m):
     p = torch.sigmoid(logits)
     dice = 1 - (2 * (p * m).sum((1, 2, 3)) + 1) / (p.sum((1, 2, 3)) + m.sum((1, 2, 3)) + 1)
     return F.binary_cross_entropy_with_logits(logits, m) + dice.mean()
-
 
 def cmd_train(a):
     out = Path(a.out)
@@ -166,7 +162,6 @@ def cmd_train(a):
                 os.replace(out / 'last.pt.tmp', out / 'last.pt')
     json.dump({'iters': a.iters, 'time_s': time.time() - t0, 'skipped': skipped}, open(out / 'done.json', 'w'))
 
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -188,7 +183,6 @@ def main():
     r.add_argument('--workers', type=int, default=4)
     a = ap.parse_args()
     {'tiles': cmd_tiles, 'train': cmd_train}[a.cmd](a)
-
 
 if __name__ == '__main__':
     main()

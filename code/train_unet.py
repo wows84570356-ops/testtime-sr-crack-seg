@@ -23,7 +23,6 @@ from PIL import Image, ImageFilter
 ITERS, BATCH, CROP, WARMUP = 3000, 16, 224, 200
 MEAN = np.array([0.485, 0.456, 0.406], np.float32); STD = np.array([0.229, 0.224, 0.225], np.float32)
 
-
 class UNet(nn.Module):
     def __init__(self, pretrained=True):
         super().__init__()
@@ -45,10 +44,8 @@ class UNet(nn.Module):
         d = self.d0(F.interpolate(d, size=x.shape[-2:], mode='bilinear', align_corners=False))
         return self.head(d)
 
-
 def rd(p, flag):
     return cv2.imdecode(np.fromfile(p, dtype=np.uint8), flag)
-
 
 def load_input(data, ds, stem, proto, hw):
     """RGB uint8 image for one training protocol."""
@@ -62,7 +59,6 @@ def load_input(data, ds, stem, proto, hw):
             up = up.filter(ImageFilter.UnsharpMask(radius=s, percent=100, threshold=0))
         return np.asarray(up)
     return cv2.cvtColor(rd(f'{data}/{ds}/{proto}/{stem}.png', 1), cv2.COLOR_BGR2RGB)
-
 
 def aug_scale_deg(x):
     """augmentation-trained baseline: with p=0.8 downscale by s~U[1,4] (PIL bicubic), then each with p=0.5 Gaussian blur
@@ -80,7 +76,6 @@ def aug_scale_deg(x):
         buf = io.BytesIO(); Image.fromarray(a).save(buf, 'JPEG', quality=random.randint(60, 95))
         a = np.asarray(Image.open(io.BytesIO(buf.getvalue())).convert('RGB'))
     return np.asarray(Image.fromarray(a).resize((c, c), random.choice([Image.BICUBIC, Image.BILINEAR, Image.LANCZOS])))
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -129,7 +124,6 @@ def main():
             print(f'{name} it {it + 1}/{ITERS} loss {loss.item():.4f}', flush=True)
     torch.save({'model': net.state_dict(), 'iter': ITERS}, os.path.join(out, 'last.pt'))
     json.dump({'iters': ITERS, 'n_train': len(X), 'time_s': time.time() - t0}, open(os.path.join(out, 'done.json'), 'w'))
-
 
 if __name__ == '__main__':
     main()

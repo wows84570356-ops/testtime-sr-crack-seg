@@ -21,7 +21,6 @@ import torch.nn.functional as F
 PEAK_LR = {'segformer': 6e-5, 'dlv3mb2': 3e-4}
 ITERS = {'segformer': 6000, 'dlv3mb2': 6000}
 
-
 def make_model(model, pretrained=True):
     import segmentation_models_pytorch as smp
     w = 'imagenet' if pretrained else None
@@ -31,19 +30,16 @@ def make_model(model, pretrained=True):
         return smp.DeepLabV3Plus('mobilenet_v2', encoder_weights=w, classes=1)
     raise KeyError(model)
 
-
 def upsample_logits(logits, size):
     """Bilinear upsampling of low-resolution logits to the input size (training loss and inference)."""
     if logits.shape[-2:] != tuple(size):
         logits = F.interpolate(logits, size=size, mode='bilinear', align_corners=False)
     return logits
 
-
 def cosine_lr(it, iters, peak):
     """Learning-rate schedule shared with the U-Net: 200-iteration linear warm-up, cosine decay to 5% of the peak."""
     import math
     return peak * min(1.0, (it + 1) / 200) * (0.05 + 0.95 * 0.5 * (1 + math.cos(math.pi * it / iters)))
-
 
 if __name__ == '__main__':
     import torch

@@ -21,7 +21,6 @@ T = 576
 MEAN = np.array([0.485, 0.456, 0.406], np.float32)
 STD = np.array([0.229, 0.224, 0.225], np.float32)
 
-
 class UNet(nn.Module):
     """U-Net decoder on a torchvision ResNet-34 encoder; one output channel (crack logit)."""
 
@@ -54,7 +53,6 @@ class UNet(nn.Module):
         d = self.d0(F.interpolate(d, size=x.shape[-2:], mode='bilinear', align_corners=False))
         return self.head(d)
 
-
 def load_unet(path, device='cuda'):
     """Loads a checkpoint written by train_unet_uav.py ({'model': state_dict}); a 'net.' key prefix is accepted."""
     sd = torch.load(path, map_location='cpu', weights_only=False)
@@ -64,25 +62,20 @@ def load_unet(path, device='cuda'):
     net.load_state_dict(sd, strict=True)
     return net.to(device).eval()
 
-
 def norm(rgb):
     """uint8 HxWx3 RGB -> normalized float tensor 3xHxW."""
     return torch.from_numpy(((rgb.astype(np.float32) / 255 - MEAN) / STD).transpose(2, 0, 1).copy())
-
 
 def read_rgb(path):
     """Images are decoded with PIL (the tiles of the paper were cut from PIL-decoded images)."""
     return Image.open(path).convert('RGB')
 
-
 def read_mask(path):
     return np.array(Image.open(path)) > 0
-
 
 def grid(w, h, t=T):
     """Top-left corners (y, x) of the non-overlapping t x t regions; the right and bottom remainders are discarded."""
     return [(y, x) for y in range(0, h - t + 1, t) for x in range(0, w - t + 1, t)]
-
 
 def read_split(path):
     """Official split csv -> list of rows with an added 'run_id' (<group>#<chunk index>)."""
@@ -94,11 +87,9 @@ def read_split(path):
             r['run_id'] = f'{g}#{i // cs}'
     return rows
 
-
 def altitude(group):
     m = re.match(r'uav_(\d+)_Meter$', group)
     return int(m.group(1)) if m else None
-
 
 def component_counts(p, g, min_area=50):
     """p, g: bool arrays of one region. Returns (gt components, detected gt components, predicted components of at
@@ -112,7 +103,6 @@ def component_counts(p, g, min_area=50):
     hit[np.unique(lp[g & (lp > 0)])] = True
     return ng - 1, gh, int(keep.sum()), int((keep & hit).sum())
 
-
 def skeleton_coverage(p, sk):
     """sk: (N, 2) ground-truth skeleton points. Returns (N, points within 2 px of p, points within 5 px of p)."""
     if len(sk) == 0:
@@ -121,7 +111,6 @@ def skeleton_coverage(p, sk):
     v = dt[sk[:, 0], sk[:, 1]]
     return len(sk), int((v <= 2).sum()), int((v <= 5).sum())
 
-
 def load_function(spec):
     """'path/to/file.py:function' -> the function object."""
     file, fn = spec.rsplit(':', 1)
@@ -129,7 +118,6 @@ def load_function(spec):
     mod = importlib.util.module_from_spec(mod_spec)
     mod_spec.loader.exec_module(mod)
     return getattr(mod, fn)
-
 
 def build_sr(spec, scale, ckpt):
     """Calls the user's builder: function(scale, ckpt) -> torch.nn.Module that maps a float RGB batch in [0, 1]

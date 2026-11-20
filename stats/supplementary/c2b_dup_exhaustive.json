@@ -1,0 +1,17 @@
+{
+ "YCD": {
+  "n_images": 776,
+  "pairs": [],
+  "n_cross_fold": 0
+ },
+ "C5": {
+  "n_images": 3364,
+  "pairs": [],
+  "n_cross_fold": 0
+ },
+ "QR": {
+  "n_images": 544,
+  "pairs": [],
+  "n_cross_fold": 0
+ }
+}

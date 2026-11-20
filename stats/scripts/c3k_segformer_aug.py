@@ -1,7 +1,7 @@
 """c3k_segformer_aug.py — numbers for Supplementary Table S37 (augmentation-trained SegFormer baseline and the HR-trained
 SegFormer on degraded inputs).
 Pooled IoU of every arm is recomputed from the per-image npz files (e1_segformer_aug: Aug model; e1_segformer_deg: HR-trained SegFormer on
-degraded inputs; e1_segformer: HR-trained SegFormer on clean inputs) and asserted against results/rev1113/e1_segformer_aug/summary.json;
+degraded inputs; e1_segformer: HR-trained SegFormer on clean inputs) and asserted against results/revision/e1_segformer_aug/summary.json;
 the six comparison quantities are recomputed from the pooled IoUs and asserted against summary.json 'est'; 95% CIs are taken from summary.json
 (group bootstrap, 2,000 resamples). Also checks the ranges quoted in Section V-E. Writes out/c3k_segformer_aug.json.
 """
@@ -12,7 +12,7 @@ import json, os
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, 'out')
-R = RESULTS_ROOT + r'\results\rev1113'
+R = RESULTS_ROOT + r'\results\revision'
 SJ = json.load(open(os.path.join(R, 'e1_segformer_aug', 'summary.json')))
 DSS = ['OZ', 'YCD', 'ST', 'C5', 'DC', 'QR']
 iou = lambda IU: IU[:, 0].sum() / IU[:, 1].sum() * 100
@@ -27,7 +27,6 @@ for s in ('2', '3'):
     EST[f'aug_lr_loss_x{s}'] = (f'aug_bic{s}', 'aug_hr')
     EST[f'sr_on_aug_x{s}'] = (f'aug_sir{s}', f'aug_bic{s}')
 EST['aug_hr_cost'] = ('aug_hr', 'hrt_hr')
-
 
 def main():
     Rj = {'summary': SJ, 'folds': {}, 'checks': {}}
@@ -72,7 +71,6 @@ def main():
         print(f'  {k}: {v}')
     json.dump(Rj, open(os.path.join(OUT, 'c3k_segformer_aug.json'), 'w'), indent=1)
     print('pooled IoUs and estimates of all six datasets match summary.json')
-
 
 if __name__ == '__main__':
     main()

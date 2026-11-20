@@ -19,7 +19,6 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out'); os.makedi
 N, L = 320, 200
 WIDTHS = list(range(1, 13)); ANGLES = [0, 15, 30, 45, 60, 75, 90]; OFFS = [0.0, 0.25, 0.5]
 
-
 def seg_dist(yy, xx, cy, cx, th, half):
     """distance from points (yy, xx) to the segment centred at (cy, cx), direction th, half-length half; plus axial coord."""
     u = np.array([np.cos(th), np.sin(th)]); v = np.array([-np.sin(th), np.cos(th)])
@@ -27,7 +26,6 @@ def seg_dist(yy, xx, cy, cx, th, half):
     t = dx * u[0] + dy * u[1]; n = dx * v[0] + dy * v[1]
     tc = np.clip(t, -half, half)
     return np.hypot(dx - tc * u[0], dy - tc * u[1]), t
-
 
 def raster(w, ang, off, aa):
     th = np.deg2rad(ang); cy = N / 2 + off * np.cos(th); cx = N / 2 + off * np.sin(th)
@@ -42,7 +40,6 @@ def raster(w, ang, off, aa):
     cov = (d <= w / 2).reshape(N, ss, N, ss).mean((1, 3))
     return cov > 0.5
 
-
 def estimate(mask, ang, off):
     sk = skeletonize(mask)
     dt = ndi.distance_transform_edt(mask)
@@ -52,7 +49,6 @@ def estimate(mask, ang, off):
     keep = np.abs(t) < L / 2 - 15
     w_hat = 2 * dt[yy[keep], xx[keep]] - 1
     return w_hat
-
 
 def main():
     R = {}
@@ -81,7 +77,6 @@ def main():
             L_.append(f'| {w} | ' + ' | '.join(f"{R[mode][w][a]['bias_median']:+.2f}" for a in ANGLES) + ' |')
     open(os.path.join(OUT, 'c1_width_synth.md'), 'w', encoding='utf-8').write('\n'.join(L_))
     print('->', OUT)
-
 
 if __name__ == '__main__':
     main()

@@ -23,13 +23,11 @@ from skimage.morphology import skeletonize
 
 TOL = 2
 
-
 def local_width(mask: np.ndarray):
     """skeleton (bool array) and local width 2d-1 at skeleton pixels (float array)."""
     sk = skeletonize(mask) if mask.any() else np.zeros_like(mask, dtype=bool)
     w = 2 * ndi.distance_transform_edt(mask)[sk] - 1
     return sk, w
-
 
 def image_counts(prob: np.ndarray, gt_mask: np.ndarray, thr: float = 0.5) -> dict:
     """Counts for one image. prob in [0,1] (HR grid), gt_mask uint8 or bool."""
@@ -54,7 +52,6 @@ def image_counts(prob: np.ndarray, gt_mask: np.ndarray, thr: float = 0.5) -> dic
     out['gt_median_width_px'] = float(np.median(gw)) if len(gw) else float('nan')
     return out
 
-
 def aggregate(rows: list[dict]) -> dict:
     """Dataset-level metrics from a list of image_counts() dicts."""
     s = {k: sum(r[k] for r in rows) for k in rows[0] if k != 'gt_median_width_px'}
@@ -64,7 +61,6 @@ def aggregate(rows: list[dict]) -> dict:
                 width_bias=s['width_err_sum'] / max(s['width_matched_pts'], 1),
                 width_mae=s['width_abs_err_sum'] / max(s['width_matched_pts'], 1),
                 width_valid_fraction=100 * s['width_matched_pts'] / max(s['gt_skeleton_px'], 1))
-
 
 if __name__ == '__main__':
     g = np.zeros((128, 128), bool); g[60:65, 10:118] = True

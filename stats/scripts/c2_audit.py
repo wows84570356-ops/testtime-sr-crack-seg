@@ -21,7 +21,6 @@ DSS = ['OZ', 'YCD', 'ST', 'C5', 'DC', 'QR']
 DSN = {'OZ': 'Ozgenel', 'YCD': 'YCD', 'ST': 'SteelCrack', 'C5': 'Crack500', 'DC': 'DeepCrack', 'QR': 'QRCD'}
 HAM = 10
 
-
 def phash_thumb(path):
     a = cv2.imdecode(np.fromfile(path, np.uint8), cv2.IMREAD_GRAYSCALE)
     t = cv2.resize(a, (32, 32), interpolation=cv2.INTER_AREA).astype(np.float32)
@@ -33,17 +32,14 @@ def phash_thumb(path):
     t = (t - t.mean()) / (t.std() + 1e-6)
     return h, t
 
-
 def popcount(x):
     x = x.astype(np.uint64); c = np.zeros(x.shape, np.int32)
     for _ in range(64):
         c += (x & np.uint64(1)).astype(np.int32); x >>= np.uint64(1)
     return c
 
-
 def iou(r):
     return r[:, 0].sum() / max(r[:, 1].sum(), 1) * 100
-
 
 def main():
     R = {}
@@ -114,7 +110,6 @@ def main():
             L.append(f"| {k} | {v['all']:.2f} | {v['crack_only']:.2f} | {v['crack_only'] - v['all']:+.2f} |")
     open(os.path.join(OUT, 'c2_audit.md'), 'w', encoding='utf-8').write('\n'.join(L))
     print('->', OUT)
-
 
 if __name__ == '__main__':
     main()

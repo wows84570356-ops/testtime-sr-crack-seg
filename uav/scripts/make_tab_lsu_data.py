@@ -19,7 +19,6 @@ for r in rows:
     by[int(r['altitude_m'])].append(r)
 SHORT = {'DJI FC8482': 'DJI', 'Parrot AnafiUSA': 'Parrot'}
 
-
 def camera(L):
     kinds = collections.Counter((r['source'], r['camera_exif'], r['width_px'], r['height_px']) for r in L)
     if len(kinds) == 1:
@@ -27,7 +26,6 @@ def camera(L):
         name = SHORT[cam] if src == 'photo' else 'video'
         return f'{name}, ${w}\\times{h}$'
     return '; '.join(f"{SHORT[cam] if src == 'photo' else 'video'} ({n})" for (src, cam, w, h), n in sorted(kinds.items(), key=lambda t: t[0][0]))
-
 
 body, tot = [], collections.Counter()
 for a in sorted(by):

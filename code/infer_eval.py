@@ -21,7 +21,6 @@ from train_unet import UNet, rd
 
 MEAN = torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1); STD = torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1)
 
-
 def load_input(data, ds, stem, name, hw):
     if name == 'hr':
         return cv2.cvtColor(rd(f'{data}/{ds}/hr/{stem}.png', 1), cv2.COLOR_BGR2RGB)
@@ -35,7 +34,6 @@ def load_input(data, ds, stem, name, hw):
         return np.asarray(up)
     return cv2.cvtColor(rd(f'{data}/{ds}/{name}/{stem}.png', 1), cv2.COLOR_BGR2RGB)
 
-
 @torch.no_grad()
 def predict(net, rgb, device):
     h, w = rgb.shape[:2]
@@ -46,7 +44,6 @@ def predict(net, rgb, device):
     with torch.autocast(device.type, dtype=torch.float16, enabled=device.type == 'cuda'):
         lg = net(x).float() + torch.flip(net(torch.flip(x, [-1])).float(), [-1])
     return torch.sigmoid(lg / 2)[0, 0, :h, :w].cpu().numpy()
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -73,7 +70,6 @@ def main():
                 r = image_counts(prob, g)
                 w.writerow([a.dataset, proto, int(fold[1:]), int(seed[1:]), st, name] + [r[c] for c in cols])
     print('->', a.out)
-
 
 if __name__ == '__main__':
     main()

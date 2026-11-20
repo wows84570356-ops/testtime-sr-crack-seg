@@ -14,14 +14,13 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, 'out')
 PS = PAPER_SRC + r''
 ROOT = RESULTS_ROOT + r''
-SRC = {'unet': f'{ROOT}/results/unet_pub', 'segformer': f'{ROOT}/results/rev1113/e1_segformer'}
+SRC = {'unet': f'{ROOT}/results/unet_pub', 'segformer': f'{ROOT}/results/revision/e1_segformer'}
 DSS = ['OZ', 'YCD', 'ST', 'C5', 'DC', 'QR']
 BINS = [0, 1, 1.5, 2, 3, 5, 1e9]; BLAB = ['<1', '1-1.5', '1.5-2', '2-3', '3-5', '>5']
 NB = 2000; MINN = 30
 META = {ds: json.load(open(f'{ROOT}/data/{ds}/meta.json')) for ds in DSS}
 DB = json.load(open(os.path.join(PS, 'paper_data_unet.json'), encoding='utf-8'))['dose']['bins']
 iou = lambda r: r[:, 0].sum() / max(r[:, 1].sum(), 1) * 100
-
 
 def pooled(model, ds):
     rows, stems = [], []
@@ -30,7 +29,6 @@ def pooled(model, ds):
         a = z['arms'].tolist()
         rows.append(z['rows'][:, [a.index(x) for x in ('bic2', 'sir2', 'bic3', 'sir3')]]); stems += z['stems'].tolist()
     return ['bic2', 'sir2', 'bic3', 'sir3'], np.concatenate(rows), stems
-
 
 def boot(ra, rb, grp, seed):
     d = iou(ra) - iou(rb)
@@ -43,7 +41,6 @@ def boot(ra, rb, grp, seed):
         bs[k] = iou(ra[pick]) - iou(rb[pick])
     lo, hi = np.percentile(bs, [2.5, 97.5])
     return [float(d), float(lo), float(hi)]
-
 
 def main():
     R = {'bins': {}, 'verdict': {}, 'n_groups_total': {}}
@@ -93,7 +90,6 @@ def main():
                 f = lambda d: '   --   ' if d is None else f'{d[0]:+6.2f} [{d[1]:+.2f},{d[2]:+.2f}]'
                 print(f"   {lab:6s} n={c['n']:5d}  U-Net {f(c['unet'])}   SegFormer {f(c['segformer'])}")
             print('   verdict:', R['verdict'][f'{ds}.x{s}']['verdict'])
-
 
 if __name__ == '__main__':
     main()

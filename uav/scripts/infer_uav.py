@@ -36,7 +36,6 @@ import uav_core as U
 COLS = ['image_id', 'seed', 'input', 'scale', 'gt_components', 'gt_detected', 'pred_components', 'pred_true', 'false_alarms',
         'skeleton_points', 'skeleton_within_2px', 'skeleton_within_5px']
 
-
 def sr_upsample(net, subs, s):
     """subs: list of PIL sub-tiles -> list of uint8 arrays (576x576x3). Inputs reflection-padded to a multiple of 8."""
     x = torch.from_numpy(np.stack([np.asarray(t, np.float32) / 255 for t in subs])).permute(0, 3, 1, 2).cuda()
@@ -48,7 +47,6 @@ def sr_upsample(net, subs, s):
         y = net(x).float().clamp_(0, 1)[..., :h * s, :w * s]
     return list((y.permute(0, 2, 3, 1).cpu().numpy() * 255).round().astype(np.uint8))
 
-
 @torch.no_grad()
 def segment(net, xs, batch):
     out = []
@@ -56,7 +54,6 @@ def segment(net, xs, batch):
         with torch.autocast('cuda', dtype=torch.bfloat16):
             out.append(torch.sigmoid(net(xs[i:i + batch].cuda()).float()))
     return torch.cat(out)[:, 0]
-
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -138,7 +135,6 @@ def main():
             fh.flush()
             print(sid, 'regions', len(U.grid(*img.size)), flush=True)
     print('peak GPU memory %.2f GB' % (torch.cuda.max_memory_allocated() / 2 ** 30))
-
 
 if __name__ == '__main__':
     main()

@@ -1,5 +1,5 @@
 """c3f_segformer.py — numbers for Supplementary Table S33 (SegFormer) and a cell-by-cell check of
-the main-text table tab_seg2.tex against results/rev1113/e1_segformer/summary.json.
+the main-text table tab_seg2.tex against results/revision/e1_segformer/summary.json.
 Per-fold values are recomputed from the per-image npz files; the pooled values are asserted against summary.json (1e-6).
 Intervals (95%, 90%) are taken from summary.json (group bootstrap, 2,000 resamples, seed 0).
 Writes out/c3f_segformer.json.  CPU only; nothing is retyped.
@@ -12,14 +12,13 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, 'out')
 PS = PAPER_SRC + r''
-E1 = RESULTS_ROOT + r'\results\rev1113\e1_segformer'
-SEL = RESULTS_ROOT + r'\results\rev1113\e1_select\segformer_select.json'
+E1 = RESULTS_ROOT + r'\results\revision\e1_segformer'
+SEL = RESULTS_ROOT + r'\results\revision\e1_select\segformer_select.json'
 DSS = ['OZ', 'YCD', 'ST', 'C5', 'DC', 'QR']
 ARMS = ['hr', 'bic2', 'usm2', 'sir2', 'bic3', 'usm3', 'sir3', 'ret_bic3', 'ret_sir3']
 CMP = {'sr_bic2': ('sir2', 'bic2'), 'sr_bic3': ('sir3', 'bic3'), 'sr_usm3': ('sir3', 'usm3'), 'info_gain': ('ret_sir3', 'ret_bic3'), 'cost': ('sir3', 'ret_bic3')}
 SJ = json.load(open(os.path.join(E1, 'summary.json')))
 iou = lambda IU: IU[:, 0].sum() / IU[:, 1].sum() * 100
-
 
 def fold_arrays(ds, f):
     zh = np.load(f'{E1}/{ds}_hr_f{f}_s0.npz', allow_pickle=True)
@@ -30,7 +29,6 @@ def fold_arrays(ds, f):
     X = {a: zh['rows'][:, Ah.index(a), :2] for a in ARMS[:7]}
     X['ret_bic3'] = zb['rows'][:, Ab.index('bic3'), :2]; X['ret_sir3'] = zs['rows'][:, As.index('sir3'), :2]
     return X, zh['stems'].tolist()
-
 
 def main():
     R = {'summary': SJ, 'folds': {}, 'equiv_pm2': {}, 'tab_seg2_check': [], 'select': json.load(open(SEL))}
@@ -78,7 +76,6 @@ def main():
     for ds in DSS:
         print(ds, 'equiv±2 (90% CI):', R['equiv_pm2'][ds], ' per-fold SR-bic x3:', [f"{r['cmp']['sr_bic3']:+.2f}" for r in R['folds'][ds]],
               ' IG:', [f"{r['cmp']['info_gain']:+.2f}" for r in R['folds'][ds]], ' cost:', [f"{r['cmp']['cost']:+.2f}" for r in R['folds'][ds]])
-
 
 if __name__ == '__main__':
     main()

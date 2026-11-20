@@ -19,11 +19,9 @@ ap.add_argument('--out', default=str(ROOT / 'supplementary_lsu.tex'))
 args = ap.parse_args()
 O, OUT = Path(args.results), Path(args.out)
 
-
 def jl(name):
     p = O / name if (O / name).exists() else ROOT / 'results' / name
     return json.load(open(p, encoding='utf-8'))
-
 
 u2 = jl('results_u2.json')['U2']
 u3 = jl('results_u3.json')
@@ -43,24 +41,19 @@ ARMS7 = ['native', 'bic2', 'sir2', 'ldm2', 'bic3', 'sir3', 'ldm3']
 def mc(a, b):
     return '\\makecell{' + a + '\\\\' + b + '}'
 
-
 ARML = {'native': 'Native', 'bic2': mc('Bic.', '$\\times$2'), 'sir2': mc('SwinIR-S', '$\\times$2'), 'ldm2': mc('DMNet', '$\\times$2'),
         'bic3': mc('Bic.', '$\\times$3'), 'sir3': mc('SwinIR-S', '$\\times$3'), 'ldm3': mc('DMNet', '$\\times$3')}
-
 
 def s(v, d=2):
     t = f'{v:+.{d}f}'
     return t.replace('-', '$-$') if t[0] == '-' else t
 
-
 def u(v, d=1):
     t = f'{v:.{d}f}'
     return t.replace('-', '$-$')
 
-
 def ci(c, d=2):
     return '---' if c is None else f'[{s(c[0], d)}, {s(c[1], d)}]'
-
 
 def table(cap, label, colspec, header, rows, notes, size='\\footnotesize'):
     L = ['\\begin{table}[H]\\centering', size, '\\begin{threeparttable}', f'\\caption{{{cap}}}\\label{{{label}}}',
@@ -69,7 +62,6 @@ def table(cap, label, colspec, header, rows, notes, size='\\footnotesize'):
     L += ['\\bottomrule', '\\end{tabular}', '\\begin{tablenotes}[flushleft]\\footnotesize', f'\\item[] {notes}',
           '\\end{tablenotes}', '\\end{threeparttable}', '\\end{table}', '']
     return '\n'.join(L)
-
 
 T = []
 for sc in (2, 3):

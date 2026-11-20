@@ -21,7 +21,6 @@ from skimage.morphology import skeletonize
 
 ROOT = Path(__file__).resolve().parent.parent
 
-
 def one(args):
     root, r = args
     g, sid = r['group'], r['image_id']
@@ -44,7 +43,6 @@ def one(args):
         w = 2 * dt[sk] - 1
         out[10:] = [int(sk.sum()), float(np.median(w)), float(np.percentile(w, 25)), float(np.percentile(w, 75))]
     return out
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -69,7 +67,6 @@ def main():
                     'focal_35mm_exif', 'mask_values', 'skeleton_px', 'width_median_px', 'width_q1_px', 'width_q3_px'])
         w.writerows(res)
     print('images', len(res), '| masks with more than two values', sum(r[9] > 2 for r in res))
-
 
 if __name__ == '__main__':
     main()

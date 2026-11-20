@@ -17,19 +17,17 @@ SCR = PAPER_SRC + r'\scripts'
 sys.path.insert(0, SCR)
 import sr_alias
 import importlib.util
-spec = importlib.util.spec_from_file_location('rev_eval2_legacy_a', os.path.join(SCR, 'rev_eval2_legacy_a.py'))
+spec = importlib.util.spec_from_file_location('eval_helpers', os.path.join(SCR, 'eval_helpers.py'))
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 DSS = ['OZ', 'YCD', 'ST', 'C5', 'DC', 'QR']
 DSN = {'OZ': 'Ozgenel', 'YCD': 'YCD', 'ST': 'SteelCrack', 'C5': 'Crack500', 'DC': 'DeepCrack', 'QR': 'QRCD'}
 NB = 2000
-
 
 def holm(ps):
     ps = np.asarray(ps, float); n = len(ps); o = np.argsort(ps); adj = np.empty(n); run = 0
     for k, i in enumerate(o):
         run = max(run, (n - k) * ps[i]); adj[i] = min(run, 1.0)
     return adj
-
 
 def boot_diff(S, ia, ib, idx, seed):
     rng = np.random.default_rng(seed)
@@ -42,7 +40,6 @@ def boot_diff(S, ia, ib, idx, seed):
         bs[k] = f(pick)
     lo, hi = np.percentile(bs, [2.5, 97.5]); se = bs.std(ddof=1)
     return dict(d=float(d), lo=float(lo), hi=float(hi), se=float(se), p=float(2 * norm.sf(abs(d) / se)) if se > 0 else 0.0)
-
 
 def main():
     R = {}
@@ -57,7 +54,7 @@ def main():
             for c, key in enumerate(('cv', 'oracle')):
                 extra[:, c, :2] = np.array([U[s][key][x] for x in st])
             S = np.concatenate([D['S'], extra], 1); arms = D['arms'] + ['usmcv', 'usmorc']
-            for model, arm in (('sir', f'legacy_a{s}'),):
+            for model, arm in (('sir', f'sr_x{s}'),):
                 if arm not in arms:
                     continue
                 ia = arms.index(arm)
@@ -82,7 +79,6 @@ def main():
             L.append(f"| {DSN[ds]} | x{s} | {'; '.join(r['choices_per_fold'])} | {a['d']:+.2f} | [{a['lo']:+.2f}, {a['hi']:+.2f}] | {fmt_p(a['p'])} | {fmt_p(a['p_holm'])} | {b['d']:+.2f} [{b['lo']:+.2f}, {b['hi']:+.2f}] | {c['d']:+.2f} |")
     open(os.path.join(OUT, 'c3b_usm_p.md'), 'w', encoding='utf-8').write('\n'.join(L))
     print('->', OUT)
-
 
 if __name__ == '__main__':
     main()

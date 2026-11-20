@@ -1,5 +1,5 @@
 """c3i_e8.py — numbers for Supplementary Table S36 (false-alarm rate on ALL crack-free tiles of Özgenel and QRCD)
-and checks of the main-text numbers.  Reads results/rev1113/e8/allcf_<ds>.npz (per tile: fold, photo group, source subset kept/new,
+and checks of the main-text numbers.  Reads results/revision/e8/allcf_<ds>.npz (per tile: fold, photo group, source subset kept/new,
 ncomp[tile, arm] = number of predicted components of at least 10 px) and asserts the rates against summary_allcf.json (1e-6).
 False alarm: ncomp >= 1.  Intervals: photo-group bootstrap, 2,000 resamples, percentile 95% (recomputed here; compared with the JSON).
 Writes out/c3i_e8.json.  CPU only.
@@ -11,11 +11,10 @@ import json, os
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, 'out')
-E8 = RESULTS_ROOT + r'\results\rev1113\e8'
+E8 = RESULTS_ROOT + r'\results\revision\e8'
 SJ = json.load(open(f'{E8}/summary_allcf.json'))
 NB = 2000
 ARMS = ['hr', 'bic2', 'usm2', 'sir2', 'rsr2', 'bic3', 'usm3', 'sir3', 'rsr3']
-
 
 def boot(fa, idx, seed):
     rng = np.random.default_rng(seed); bs = np.empty(NB)
@@ -23,7 +22,6 @@ def boot(fa, idx, seed):
         pick = np.concatenate([idx[g] for g in rng.integers(0, len(idx), len(idx))])
         bs[k] = fa[pick].mean() * 100
     return [float(x) for x in np.percentile(bs, [2.5, 97.5])]
-
 
 def main():
     R = {}
@@ -62,7 +60,6 @@ def main():
     for ds in ('OZ', 'QR'):
         print(ds, {a: f"{v['all']:.1f} [{v['lo']:.1f}, {v['hi']:.1f}] kept {v['kept']:.1f} new {v['new']:.1f}" for a, v in R[ds]['rows'].items()})
     print(json.dumps(C, indent=1))
-
 
 if __name__ == '__main__':
     main()

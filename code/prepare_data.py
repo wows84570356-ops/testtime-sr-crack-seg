@@ -38,19 +38,15 @@ from skimage.morphology import skeletonize
 
 T = 252
 
-
 def rd(p, flag):
     return cv2.imdecode(np.fromfile(p, dtype=np.uint8), flag)
-
 
 def wr(p, a):
     os.makedirs(os.path.dirname(p), exist_ok=True)
     cv2.imencode('.png', a)[1].tofile(p)
 
-
 def h01(s):
     return int(hashlib.md5(s.encode()).hexdigest(), 16) / 16 ** 32
-
 
 def median_width(b):
     if b.sum() < 20:
@@ -59,7 +55,6 @@ def median_width(b):
     w = 2 * ndi.distance_transform_edt(b)[sk] - 1
     return float(np.median(w)) if len(w) else None
 
-
 def degrade(lr_rgb, stem):
     a = cv2.GaussianBlur(lr_rgb.astype(np.float32), (0, 0), 0.6)
     rng = np.random.default_rng(int(hashlib.md5(stem.encode()).hexdigest()[:8], 16))
@@ -67,16 +62,13 @@ def degrade(lr_rgb, stem):
     buf = io.BytesIO(); Image.fromarray(a).save(buf, 'JPEG', quality=85)
     return np.asarray(Image.open(io.BytesIO(buf.getvalue())).convert('RGB'))
 
-
 def ccrop(a, m=12):
     h, w = a.shape[:2]; H, W = h // m * m, w // m * m
     y, x = (h - H) // 2, (w - W) // 2
     return a[y:y + H, x:x + W]
 
-
 def blocks(n, k=5):
     return [min(i * k // n, k - 1) for i in range(n)]
-
 
 def emit(out, ds, stem, img_bgr, mask, fold, group):
     h, w = mask.shape
@@ -88,7 +80,6 @@ def emit(out, ds, stem, img_bgr, mask, fold, group):
         wr(f'{out}/{ds}/lr{s}/{stem}.png', cv2.cvtColor(lr, cv2.COLOR_RGB2BGR))
         wr(f'{out}/{ds}/lrd{s}/{stem}.png', cv2.cvtColor(degrade(lr, stem), cv2.COLOR_RGB2BGR))
     return stem, dict(fold=int(fold), group=group, gmed=median_width(mask > 127), h=h, w=w)
-
 
 def tiles(out, ds, img, mask, group, fold, hash_prefix=''):
     """area-average downscale by 4, then 252x252 tiles with the retention rule"""
@@ -105,7 +96,6 @@ def tiles(out, ds, img, mask, group, fold, hash_prefix=''):
             res.append(emit(out, ds, stem, im4[y:y + T, x:x + T], mm, fold, group))
     return res
 
-
 def simple(out, ds, pi, pm, stem, fold, group, minside):
     im = rd(pi, cv2.IMREAD_COLOR); m = rd(pm, cv2.IMREAD_GRAYSCALE)
     if im is None or m is None or im.shape[:2] != m.shape or min(m.shape) < minside:
@@ -114,7 +104,6 @@ def simple(out, ds, pi, pm, stem, fold, group, minside):
     if (m > 0).sum() < 20:
         return []
     return [emit(out, ds, stem, ccrop(im), ccrop(m), fold, group)]
-
 
 def run(ds, root, out):
     meta = {}
@@ -171,7 +160,6 @@ def run(ds, root, out):
     os.makedirs(f'{out}/{ds}', exist_ok=True)
     json.dump(meta, open(f'{out}/{ds}/meta.json', 'w'))
     print(ds, len(meta), 'images, folds', np.bincount([m['fold'] for m in meta.values()], minlength=5).tolist(), 'groups', len({m['group'] for m in meta.values()}))
-
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('--root', required=True); ap.add_argument('--out', required=True)

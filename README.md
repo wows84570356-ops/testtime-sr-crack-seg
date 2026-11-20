@@ -129,8 +129,8 @@ environment variables replace the machine-specific paths they used (`TTSR_RESULT
 `TTSR_PAPER_SRC` = folder of the manuscript data files). They cannot be re-run from this repository alone, because the
 raw tree and the manuscript folder are not part of it; the released CSV files contain the same per-image counts in long
 format, and `code/reproduce.py` / `code/stats.py` recompute the headline numbers from them.
-`make_supplementary.py` assembles `supplementary.pdf` from the JSON files and the UAV tables (`uav/`); the folder
-and column names of the two internal report files it reads are given in English in this copy.
+`make_supplementary.py` assembles `supplementary.pdf` from the JSON files and the UAV tables (`uav/`); it also reads two
+tables of the calibration and spectrum-matching controls (`reports/calibration_tables.md`, `reports/spectrum_matching_tables.md`), which are not part of this release.
 
 ## Scope and known limitations of the release
 * The UAV (LSU) part releases per-image component counts, the scripts that recompute Tables S16–S25 and S27 from them, and the training, inference and SR fine-tuning scripts (all paths are arguments; SR models are passed as a builder function plus a checkpoint). Probability maps and point-level widths are not released, so the run-level intervals of the same-location width comparison (Table S26, `results_u6.json`) cannot be recomputed from the CSV files. `uav/README.md` documents a check of `infer_uav.py` against the released counts: ground-truth counts are identical and predicted components differ by at most one from GPU non-determinism; decoding the JPEG images with a different Pillow version changes the counts by a few components, so `--native-tiles` reads the region files of the paper's run instead.

@@ -15,7 +15,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, 'out')
 PS = PAPER_SRC + r''
 SCR = os.path.join(PS, 'scripts')
-spec = importlib.util.spec_from_file_location('rev_eval2_legacy_a', os.path.join(SCR, 'rev_eval2_legacy_a.py'))
+spec = importlib.util.spec_from_file_location('eval_helpers', os.path.join(SCR, 'eval_helpers.py'))
 E = importlib.util.module_from_spec(spec); spec.loader.exec_module(E)
 PUB = RESULTS_ROOT + r'\results\pub_eval2\rev_unet'
 DSS = ['OZ', 'YCD', 'ST', 'C5', 'DC', 'QR']
@@ -24,13 +24,11 @@ NB = 2000
 J = json.load(open(os.path.join(PS, 'paper_data_unet.json'), encoding='utf-8'))
 E2, MAIN, PUBJ = J['eval2pub'], J['main'], J['pub']
 
-
 def _num(t):
     t = t.replace(r'\textminus{}', '-').replace(r'\textminus', '-').strip()
     import re
     mm = re.search(r'[-+]?\d+(?:\.\d+)?', t)
     return float(mm.group(0)) if mm else None
-
 
 def parse_tables():
     """printed numbers of the main-text tables tab_width.tex and tab_valid.tex (checked against, not copied)."""
@@ -52,9 +50,7 @@ def parse_tables():
         TV[DSS[i]] = dict(bic2=float(c[1]), sir2=float(c[2]), bic3=float(c[3]), sir3=float(c[4]), hr=float(c[5]))
     return TW, TV
 
-
 TW, TV = parse_tables()
-
 
 def load(ds):
     parts = [dict(np.load(f'{PUB}/{ds}_hr_f{f}_s0.npz', allow_pickle=True)) for f in range(5)]
@@ -65,7 +61,6 @@ def load(ds):
     return dict(arms=arms, stems=stems, S=cat('S'), H=cat('H'), LW=cat('LW'), LT=cat('LT'),
                 grp=np.array([E.META[ds][s]['group'] for s in stems]))
 
-
 def boot(fn, idx, seed):
     rng = np.random.default_rng(seed)
     bs = np.empty(NB)
@@ -74,7 +69,6 @@ def boot(fn, idx, seed):
         bs[k] = fn(pick)
     lo, hi = np.percentile(bs, [2.5, 97.5])
     return float(lo), float(hi)
-
 
 def main():
     R = {'s31': {}, 's32': {}, 'checks': []}
@@ -156,7 +150,6 @@ def main():
             print(f"{ds} x{s}: ldm-sir {r['diff']['ldm_minus_sir']['d']:+.2f} [{r['diff']['ldm_minus_sir']['lo']:+.2f},{r['diff']['ldm_minus_sir']['hi']:+.2f}]"
                   f"  skr {w['ldm']['skr'] - w['sir']['skr']:+.2f}  mae {w['ldm']['mae'] - w['sir']['mae']:+.3f}  bias {w['ldm']['bias'] - w['sir']['bias']:+.3f}"
                   f"  valid {w['ldm']['valid'] - w['sir']['valid']:+.2f}  tuned={r['abs']['tuned']:.2f} ldm-tuned {r['diff']['ldm_minus_tuned']['d']:+.2f}")
-
 
 if __name__ == '__main__':
     main()

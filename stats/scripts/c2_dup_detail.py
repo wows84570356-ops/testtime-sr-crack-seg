@@ -13,10 +13,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, 'out
 A = json.load(open(os.path.join(OUT, 'c2_audit.json')))
 iou = lambda r: r[:, 0].sum() / max(r[:, 1].sum(), 1) * 100
 
-
 def rd(ds, stem):
     return cv2.imdecode(np.fromfile(f'{ROOT}/data/{ds}/hr/{stem}.png', np.uint8), cv2.IMREAD_COLOR)
-
 
 def main():
     R = {}
@@ -80,7 +78,6 @@ def main():
         print(ds, len(det), r['n_identical'], dup_groups, flush=True)
     json.dump(R, open(os.path.join(OUT, 'c2_dup_detail.json'), 'w'), indent=1, default=float)
     open(os.path.join(OUT, 'c2_dup_detail.md'), 'w', encoding='utf-8').write('\n'.join(L))
-
 
 if __name__ == '__main__':
     main()

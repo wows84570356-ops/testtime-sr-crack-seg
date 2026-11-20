@@ -1,6 +1,6 @@
 """c3h_e6.py — numbers for Supplementary Table S35 (single-factor degradation sweep and unseen degradations) and
-checks of the main-text statements.  Reads results/rev1113/e6/<ds>_f{0..4}.npz (rows[n_img, 17 conditions, 5 arms, 4] = I, U, P, G)
-and asserts the pooled IoU of every condition x arm against results/rev1113/e6/summary_e6.json (1e-6).
+checks of the main-text statements.  Reads results/revision/e6/<ds>_f{0..4}.npz (rows[n_img, 17 conditions, 5 arms, 4] = I, U, P, G)
+and asserts the pooled IoU of every condition x arm against results/revision/e6/summary_e6.json (1e-6).
 Intervals: group bootstrap (source photographs), 2,000 resamples, percentile 95%, for the four differences
 SR - unsharp, SR fine-tuned - unsharp, Aug - SR, Aug - SR fine-tuned.  Writes out/c3h_e6.json.  CPU only.
 """
@@ -12,7 +12,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, 'out')
 ROOT = RESULTS_ROOT + r''
-E6 = f'{ROOT}/results/rev1113/e6'
+E6 = f'{ROOT}/results/revision/e6'
 DSS = ['OZ', 'YCD', 'ST', 'C5', 'DC', 'QR']
 NB = 2000
 META = {ds: json.load(open(f'{ROOT}/data/{ds}/meta.json')) for ds in DSS}
@@ -23,7 +23,6 @@ SINGLE = ['clean', 'blur0.3', 'blur0.6', 'blur0.9', 'blur1.2', 'noise2', 'noise5
 UNSEEN = ['motion5', 'defocus1.5', 'poisson5', 'gamma0.6', 'gamma1.6']
 iou = lambda IU: IU[:, 0].sum() / max(IU[:, 1].sum(), 1) * 100
 
-
 def boot(a, b, idx, seed):
     rng = np.random.default_rng(seed); bs = np.empty(NB)
     for k in range(NB):
@@ -31,7 +30,6 @@ def boot(a, b, idx, seed):
         bs[k] = iou(a[pick]) - iou(b[pick])
     lo, hi = np.percentile(bs, [2.5, 97.5])
     return float(lo), float(hi)
-
 
 def main():
     R = {'iou': {}, 'diff': {}, 'n': {}, 'groups': {}}
@@ -100,7 +98,6 @@ def main():
     print('(iii) unseen: Aug above both:', C['unseen_aug_above_both']['n'], '/', C['unseen_aug_above_both']['of'], ' exceptions:', C['unseen_aug_above_both']['exceptions'])
     print('(iv) SR fine-tuned above original, per unseen condition:', {c: (len(v), v) for c, v in C['srft_above_sr'].items()})
     print('(v) spot:', {k: {a: round(x, 1) for a, x in v.items()} for k, v in C['spot'].items()})
-
 
 if __name__ == '__main__':
     main()

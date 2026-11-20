@@ -19,11 +19,9 @@ import lsu_common as C
 
 ROOT = C.ROOT
 
-
 def dump(obj, path):
     json.dump(obj, open(path, 'w', encoding='utf-8'), indent=1, ensure_ascii=False,
               default=lambda o: o.item() if hasattr(o, 'item') else str(o))
-
 
 def u2(D):
     M = D['M'][:, :, :, C.BASE]
@@ -50,7 +48,6 @@ def u2(D):
                     ci_image_dR=None if ci is None else ci[:, 0].round(2).tolist(), ci_image_dP=None if ci is None else ci[:, 1].round(2).tolist())
     return out
 
-
 def u3(D):
     out = {}
     for name in [f'{a} m' for a in C.ALTS] + list(C.BANDS):
@@ -68,7 +65,6 @@ def u3(D):
                                   sr_RP=[round(float(R[s].mean()), 1), round(float(P[s].mean()), 1)])
                 out[f'{name}|x{sc}|{sr}'] = row
     return out
-
 
 def u4(D):
     out = {}
@@ -90,7 +86,6 @@ def u4(D):
         out[name] = d
     return out
 
-
 def u5(D):
     out = {}
     for name, alts in C.SEL.items():
@@ -110,7 +105,6 @@ def u5(D):
                 d[f'dominates_{sr}{sc}'] = [bool((R[s, :, t].mean() > R[b, :, t].mean()) and (P[s, :, t].mean() >= P[b, :, t].mean() - 2)) for t in range(9)]
         out[name] = d
     return out
-
 
 def brush_summary():
     rows = [r for r in C.read('brush_census.csv') if r['width_median_px']]
@@ -132,7 +126,6 @@ def brush_summary():
                                      p10=float(np.percentile(md, 10)), p90=float(np.percentile(md, 90)), within_iqr=float(np.median(iq)), gsd=gsd, mm=mm)
     return out
 
-
 def compare(a, b, path='', tol=0.011):
     """Numerical comparison of two JSON trees; returns a list of differences larger than tol."""
     bad = []
@@ -153,7 +146,6 @@ def compare(a, b, path='', tol=0.011):
     elif a != b:
         bad.append(f'{path}: {a} vs {b}')
     return bad
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -178,7 +170,6 @@ def main():
         d = U2[f'≥50 m|x{sc}|sir']
         print(f"  x{sc}: dR {d['dR_mean']:+.1f} [{d['ci_chunk_dR'][0]:+.1f}, {d['ci_chunk_dR'][1]:+.1f}] points, "
               f"dP {d['dP_mean']:+.1f} [{d['ci_chunk_dP'][0]:+.1f}, {d['ci_chunk_dP'][1]:+.1f}], runs {d['n_chunks']}, images {d['n_images']}")
-
 
 if __name__ == '__main__':
     main()

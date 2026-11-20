@@ -4,7 +4,7 @@ Per dataset (OZ, YCD, C5), seed (0, 1, 2) and version (all tiles / crack-free ti
   information gain        = SR-retrained             -  bicubic-retrained
   retraining gap  = HR-trained + SwinIR-S x3  -  bicubic-retrained
 are recomputed from the per-image npz rows (seed 0 from results/unet_pub and
-results/unet, seeds 1-2 from results/rev1113/e2) and bootstrapped with the routine of c3_stats.py (c3_stats.boot: 2,000 resamples of
+results/unet, seeds 1-2 from results/revision/e2) and bootstrapped with the routine of c3_stats.py (c3_stats.boot: 2,000 resamples of
 source-photograph groups, percentile 95%/90% intervals, normal-approximation p).  Point estimates are asserted to equal
 summary_e2a.json.  Seeds: 5000 + 100*i_ds + 10*seed + k (new family).
 Writes out/c3d_e2_seeds.json.
@@ -17,16 +17,14 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from c3_stats import ROOT, OUT, META, iou, boot
 
-E2 = json.load(open(f'{ROOT}/results/rev1113/e2/summary_e2a.json'))
+E2 = json.load(open(f'{ROOT}/results/revision/e2/summary_e2a.json'))
 DS3 = ['OZ', 'YCD', 'ST', 'C5', 'DC', 'QR']
 CMP = [('sr_minus_bic', 'hr_sir3', 'hr_bic3'), ('info_gain', 'ret_sir3', 'ret_bic3'), ('cost_not_retrain', 'hr_sir3', 'ret_bic3')]
-
 
 def paths(ds, f, s):
     if s == 0:
         return f'{ROOT}/results/unet_pub/{ds}_hr_f{f}_s0.npz', f'{ROOT}/results/unet/{ds}_bic3_f{f}_s0.npz', f'{ROOT}/results/unet/{ds}_sir3_f{f}_s0.npz'
-    return tuple(f'{ROOT}/results/rev1113/e2/{ds}_{p}_f{f}_s{s}.npz' for p in ('hr', 'bic3', 'sir3'))
-
+    return tuple(f'{ROOT}/results/revision/e2/{ds}_{p}_f{f}_s{s}.npz' for p in ('hr', 'bic3', 'sir3'))
 
 def load(ds, s):
     """per-stem (I, U, G) for the four model/input combinations, five folds pooled"""
@@ -40,7 +38,6 @@ def load(ds, s):
                 for st, r in zip(stems, z['rows'][:, j]):
                     H[key][st] = (r[0], r[1], r[3])
     return H
-
 
 R = {}
 for i, ds in enumerate(DS3):

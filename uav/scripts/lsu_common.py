@@ -26,11 +26,9 @@ CODE = {'A': 'any', 'P': 'px10', 'F': 'frac10'}
 BASE = CFG.index('any|50|0')
 COUNT_COLS = ['gt_components', 'gt_detected', 'pred_components', 'pred_true']
 
-
 def read(name):
     with open(DATA / name, encoding='utf-8', newline='') as fh:
         return list(csv.DictReader(fh))
-
 
 def load():
     """Returns a dict with image metadata and count arrays indexed [image, arm, seed, ...]."""
@@ -53,11 +51,9 @@ def load():
         D['P'][ix[r['image_id']], A[ARM_OF[(r['input'], int(r['scale']))]], int(r['seed']), THR.index(float(r['threshold']))] = [int(r[k]) for k in COUNT_COLS]
     return D
 
-
 def rp(C):
     """C [..., 4] summed counts (gt, gt_detected, pred, pred_true) -> component recall, precision (%)."""
     return 100 * C[..., 1] / np.maximum(C[..., 0], 1), 100 * C[..., 3] / np.maximum(C[..., 2], 1)
-
 
 def deltas(C, sc, sr):
     """C [7 arms, 3 seeds, 4] -> per-seed dR, dP (SR minus bicubic at scale sc, paired within seed)."""
@@ -65,11 +61,9 @@ def deltas(C, sc, sr):
     b, s = A[f'bic{sc}'], A[f'{sr}{sc}']
     return R[s] - R[b], P[s] - P[b]
 
-
 def verdict(dR, dP):
     """Decision rule: mean dR larger than its seed SD (and positive) and mean dP >= -2 points."""
     return bool(dR.mean() > dR.std(ddof=1) and dR.mean() > 0 and dP.mean() >= -2)
-
 
 def unit_sums(X, sel, unit):
     """X [n_images, ...]; returns [n_units, ...] sums over the images of each unit inside sel (units sorted by name)."""
@@ -79,7 +73,6 @@ def unit_sums(X, sel, unit):
     out = np.zeros((len(us),) + X.shape[1:], np.int64)
     np.add.at(out, np.array([k[unit[i]] for i in idx]), X[idx])
     return out, us
-
 
 def boot(U, stat, nb=2000, seed=0):
     """Percentile bootstrap over units (seeds held fixed). U [n_units, ...]; stat(summed counts) -> array.
@@ -92,7 +85,6 @@ def boot(U, stat, nb=2000, seed=0):
     S = np.tensordot(W, U, axes=(1, 0))
     v = np.array([stat(S[b]) for b in range(nb)])
     return np.percentile(v, [2.5, 97.5], axis=0)
-
 
 def alt_of_run(run_id):
     return int(re.match(r'uav_(\d+)_Meter', run_id).group(1))

@@ -23,17 +23,14 @@ from torch.utils.flop_counter import FlopCounterMode
 HR = 504
 LRS = {2: 252, 3: 168}
 
-
 def nparams(m):
     return sum(p.numel() for p in m.parameters())
-
 
 def macs(fn):
     with FlopCounterMode(display=False) as fc:
         with torch.no_grad():
             fn()
     return fc.get_total_flops() / 2
-
 
 def gpu_time(fn, warm=10, rep=50):
     with torch.no_grad():
@@ -48,7 +45,6 @@ def gpu_time(fn, warm=10, rep=50):
             ts.append((time.perf_counter() - t0) * 1000)
     return statistics.median(ts)
 
-
 def peak_mem(fn):
     torch.cuda.empty_cache()
     torch.cuda.reset_peak_memory_stats()
@@ -57,7 +53,6 @@ def peak_mem(fn):
         fn()
         torch.cuda.synchronize()
     return (torch.cuda.max_memory_allocated() - base) / 2 ** 20
-
 
 def cpu_time(fn, warm=1, rep=5):
     with torch.no_grad():
@@ -70,7 +65,6 @@ def cpu_time(fn, warm=1, rep=5):
             ts.append((time.perf_counter() - t0) * 1000)
     return statistics.median(ts)
 
-
 def unet_fwd(net, x):
     """Padding and flip-TTA of the evaluation."""
     import torch.nn.functional as F
@@ -78,7 +72,6 @@ def unet_fwd(net, x):
     H, W = (h + 31) // 32 * 32, (w + 31) // 32 * 32
     x = F.pad(x, (0, W - w, 0, H - h), mode='reflect')
     return net(x) + torch.flip(net(torch.flip(x, [-1])), [-1])
-
 
 def measure_model(name, build, inp_hw, fwd=None, cpu=True, note=''):
     fwd = fwd or (lambda m, x: m(x))
@@ -94,7 +87,6 @@ def measure_model(name, build, inp_hw, fwd=None, cpu=True, note=''):
     r['peak_MiB'] = peak_mem(lambda: fwd(m, xg))
     r['fps'] = 1000 / r['gpu_ms']
     return r, m
-
 
 def nonlearned(kind, s):
     """bicubic / Lanczos / unsharp-mask upsampling with PIL on the CPU, median of 50 runs after 3 warm-up runs."""
@@ -115,7 +107,6 @@ def nonlearned(kind, s):
         t.append((time.perf_counter() - t0) * 1000)
     return {'model': kind, 'scale': s, 'params_M': 0, 'GMACs': None, 'input': f'{LRS[s]}x{LRS[s]}',
             'cpu_ms': statistics.median(t), 'gpu_ms': None, 'peak_MiB': None, 'note': 'PIL on CPU, as in evaluation'}, f
-
 
 if __name__ == '__main__':
     import json

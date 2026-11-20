@@ -24,19 +24,17 @@ os.makedirs(OUT, exist_ok=True)
 DSS = ['OZ', 'YCD', 'ST', 'C5', 'DC', 'QR']
 DSN = {'OZ': 'Ozgenel', 'YCD': 'YCD', 'ST': 'SteelCrack', 'C5': 'Crack500', 'DC': 'DeepCrack', 'QR': 'QRCD'}
 MN = {'sir': 'SwinIR-S', 'ldm': 'DMNet'}
-SRS = ['legacy_a', 'sir', 'ldm']
+SRS = ['sr_x', 'sir', 'ldm']
 NB = 2000
 MARGINS = [1.0, 1.5, 2.0, 3.0]
 META = {ds: json.load(open(f'{ROOT}/data/{ds}/meta.json')) for ds in DSS}
 iou = lambda r: r[:, 0].sum() / max(r[:, 1].sum(), 1) * 100
-
 
 def holm(ps):
     ps = np.asarray(ps, float); m = len(ps); o = np.argsort(ps); adj = np.empty(m); run = 0
     for k, i in enumerate(o):
         run = max(run, (m - k) * ps[i]); adj[i] = min(run, 1.0)
     return adj
-
 
 def rows(sub, ds, proto, arm):
     out = {}
@@ -46,7 +44,6 @@ def rows(sub, ds, proto, arm):
         for st, r in zip(z['stems'].tolist(), z['rows'][:, j]):
             out[st] = (r[0], r[1])
     return out
-
 
 def boot(a, b, grp, seed):
     """identical resampling to rev_pub.py (same seed -> same intervals); adds SE and normal p."""
@@ -63,7 +60,6 @@ def boot(a, b, grp, seed):
     se = bs.std(ddof=1)
     return dict(d=float(d), ci95=[float(lo95), float(hi95)], ci90=[float(lo90), float(hi90)], se=float(se),
                 p=float(2 * norm.sf(abs(d) / se)) if se > 0 else 0.0, n_groups=int(len(ug)), n_images=int(len(a)))
-
 
 def main():
     D = json.load(open(os.path.join(PS, 'paper_data_unet.json'), encoding='utf-8'))
@@ -155,7 +151,6 @@ def main():
             L.append(f"| {DSN[ds]} | x{s} | {v[0]:+.2f} | {v[1]:+.2f} | {v[2]:+.2f} | {'yes' if (all(x > 0 for x in v) or all(x < 0 for x in v)) else 'no'} |")
     open(os.path.join(OUT, 'c3_tables.md'), 'w', encoding='utf-8').write('\n'.join(L))
     print('->', OUT)
-
 
 if __name__ == '__main__':
     main()

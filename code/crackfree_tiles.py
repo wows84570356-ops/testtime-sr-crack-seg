@@ -17,7 +17,6 @@ TILE = 252
 MIN_CRACK_PX = 20
 MIN_COMPONENT_PX = 10
 
-
 def crack_free_tiles_of_photo(image_4x, mask_4x):
     """Yield (y, x, tile_image, tile_mask) for every grid tile of a 4x-downscaled photograph whose mask is empty.
     image_4x: uint8 RGB after area downscaling by 4; mask_4x: uint8 {0, 255} after area downscaling and thresholding
@@ -30,7 +29,6 @@ def crack_free_tiles_of_photo(image_4x, mask_4x):
             if (m > 0).sum() == 0:
                 yield y, x, image_4x[y:y + TILE, x:x + TILE], m
 
-
 def components_ge(pred_mask, min_px=MIN_COMPONENT_PX):
     """Number of connected components (8-connectivity) of a binary prediction with at least min_px pixels."""
     from scipy import ndimage as ndi
@@ -39,16 +37,13 @@ def components_ge(pred_mask, min_px=MIN_COMPONENT_PX):
         return 0
     return int((np.bincount(lab.ravel())[1:] >= min_px).sum())
 
-
 def is_false_alarm(pred_mask):
     return components_ge(pred_mask) >= 1
-
 
 def false_alarm_rate(n_components_per_tile):
     """Share (%) of tiles with at least one component of >= 10 px; input: 1-D array of per-tile component counts."""
     c = np.asarray(n_components_per_tile)
     return float((c >= 1).mean() * 100)
-
 
 def photo_bootstrap_interval(flags, groups, n_resamples=2000, seed=0):
     """95% percentile interval of the false-alarm rate with source photographs as the resampling unit."""
@@ -64,7 +59,6 @@ def photo_bootstrap_interval(flags, groups, n_resamples=2000, seed=0):
         bs[k] = flags[pick].mean() * 100
     lo, hi = np.percentile(bs, [2.5, 97.5])
     return float(lo), float(hi)
-
 
 if __name__ == '__main__':
     p = np.zeros((40, 40), bool)

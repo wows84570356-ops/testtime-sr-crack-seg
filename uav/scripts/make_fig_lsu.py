@@ -32,7 +32,6 @@ os.makedirs(FIG, exist_ok=True)
 ARM_OF = {('native', '1'): 'native', ('bicubic', '2'): 'bic2', ('swinir_s', '2'): 'sir2', ('dmnet', '2'): 'ldm2',
           ('bicubic', '3'): 'bic3', ('swinir_s', '3'): 'sir3', ('dmnet', '3'): 'ldm3'}
 
-
 def maintext_counts():
     """data/maintext_counts_by_altitude.csv -> {seed: {arm: {'UAV_<alt>m': {gc, gh, pc, ph}}}}"""
     P = {}
@@ -44,7 +43,6 @@ def maintext_counts():
             P.setdefault(f"s{r['seed']}", {}).setdefault(arm, {})[f"UAV_{r['altitude_m']}m"] = dict(
                 gc=int(r['gt_components']), gh=int(r['gt_detected']), pc=int(r['pred_components']), ph=int(r['pred_true']))
     return P
-
 
 MM = 1 / 25.4; FULL = 183 * MM
 INK, INK2, GRID, SHADE = '#0b0b0b', '#52514e', '#e1e0d9', '#f3f2ee'
@@ -64,16 +62,13 @@ SER = [('native', 'Native resolution', INK, '-', 's', INK),
        ('bic', 'Bicubic', C_BIC, (0, (4, 2)), 'o', 'white'),
        ('sir', 'SwinIR-S', C_SR, '-', '^', C_SR)]
 
-
 def save(fig, name):
     fig.savefig(os.path.join(FIG, name + '.pdf'), bbox_inches='tight', pad_inches=0.03)
     fig.savefig(os.path.join(FIG, name + '.png'), bbox_inches='tight', pad_inches=0.03)
     plt.close(fig); print('saved', name)
 
-
 def tag(ax, t, x=-0.16):
     ax.text(x, 1.0, t, transform=ax.transAxes, fontweight='bold', fontsize=8, ha='right', va='bottom')
-
 
 def fig_altitude():
     P = maintext_counts()
@@ -156,7 +151,6 @@ def fig_altitude():
                handler_map={tuple: HandlerTuple(ndivide=None, pad=0.3)}, handlelength=2.6, columnspacing=0.9)
     save(fig, 'fig9_lsu_altitude')
 
-
 def fig_pr():
     U5 = json.load(open(os.path.join(REV, 'results_u5.json'), encoding='utf-8'))
     S = [('native', 'Native resolution', INK, '-', 's', INK),
@@ -180,7 +174,6 @@ def fig_pr():
     l = [s[1] for s in S] + ['Threshold 0.5']
     fig.legend(h, l, loc='lower center', ncol=6, frameon=False, bbox_to_anchor=(0.5, 0.87), handlelength=2.6)
     save(fig, 'fig_lsu_pr_1113')
-
 
 if __name__ == '__main__':
     fig_altitude(); fig_pr()
