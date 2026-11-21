@@ -12,7 +12,7 @@ import glob, json, os
 import numpy as np
 
 ROOT = RESULTS_ROOT + r'\results\revision'
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out')
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'supplementary')
 SRC = [('deeplabv3plus', f'{ROOT}/e1_dlv3mb2'), ('segformer_aug', f'{ROOT}/e1_segformer_aug')]
 rows = []
 for model, d in SRC:

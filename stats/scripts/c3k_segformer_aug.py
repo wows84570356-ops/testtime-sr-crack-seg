@@ -11,7 +11,7 @@ PAPER_SRC = os.environ.get('TTSR_PAPER_SRC', 'TTSR_PAPER_SRC-not-set')
 import json, os
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, 'out')
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..', 'supplementary')
 R = RESULTS_ROOT + r'\results\revision'
 SJ = json.load(open(os.path.join(R, 'e1_segformer_aug', 'summary.json')))
 DSS = ['OZ', 'YCD', 'ST', 'C5', 'DC', 'QR']

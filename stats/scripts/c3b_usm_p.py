@@ -12,7 +12,7 @@ import json, os, sys
 import numpy as np
 from scipy.stats import norm
 
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, 'out')
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..', 'supplementary')
 SCR = PAPER_SRC + r'\scripts'
 sys.path.insert(0, SCR)
 import sr_alias

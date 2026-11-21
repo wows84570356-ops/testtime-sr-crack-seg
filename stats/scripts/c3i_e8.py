@@ -10,7 +10,7 @@ PAPER_SRC = os.environ.get('TTSR_PAPER_SRC', 'TTSR_PAPER_SRC-not-set')
 import json, os
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, 'out')
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..', 'supplementary')
 E8 = RESULTS_ROOT + r'\results\revision\e8'
 SJ = json.load(open(f'{E8}/summary_allcf.json'))
 NB = 2000

@@ -9,7 +9,7 @@ PAPER_SRC = os.environ.get('TTSR_PAPER_SRC', 'TTSR_PAPER_SRC-not-set')
 import json, os
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, 'out')
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..', 'supplementary')
 PS = PAPER_SRC + r''
 R3 = json.load(open(os.path.join(OUT, 'c3_stats.json'), encoding='utf-8'))
 RU = json.load(open(os.path.join(OUT, 'c3b_usm_p.json')))
@@ -191,7 +191,7 @@ for ds in DSS:
         cells = []
         for b in BINS:
             e = DB[f'unet.{ds}.x{s}.{b}']
-            cells.append(f"{e['n']}" + (f" ({NUM(e['d'][0])})" if e['d'] else ''))
+            cells.append(f"{e['n']:,}" + (f" ({NUM(e['d'][0])})" if e['d'] else ''))
         rows.append(f"{DSN[ds]} & $\\times${s} & " + ' & '.join(cells))
 L += tab('tab:s_bins', 'Number of images per crack-width bin of Figure~2 (median crack width in the LR image) and the SR-minus-bicubic IoU gain of the bin', '@{}llrrrrrr@{}',
          r'Dataset & Scale & $<$1 px & 1--1.5 px & 1.5--2 px & 2--3 px & 3--5 px & $>$5 px', rows,
@@ -308,6 +308,87 @@ for _a, _b in [
      r'At 40, 75, and 100\,m every change of outcome comes from the precision change crossing the $-2$-point margin; at 25\,m and in the 20--25\,m band at $\times$3 it comes from the recall condition when the minimum area is also applied to recall. Across all 17 configurations (released results file), the recall change switches sign only where it is within 1 point of zero (20\,m at $\times$2 and the 20--25\,m band at $\times$3; selected configurations in Table~\ref{tab:s_lsu_match_d}).'),
 ]:
     assert body.count(_a) >= 1, ('text replacement not found', _a[:60])
+    body = body.replace(_a, _b)
+import re as _r2
+_LSUD = os.path.join(os.environ.get('TTSR_LSU_ROOT', 'TTSR_LSU_ROOT-not-set'), 'unet', 'revision')
+_z = np.load(os.path.join(_LSUD, 'stats.npz'))
+_REG = [str(r) for r in _z['regions']]; _PC = _z['P'].astype(np.int64)
+assert len(_REG) == 6104 and _PC.shape == (6104, 7, 3, 9, 4) and np.allclose(_z['thr'], np.arange(1, 10) / 10)
+_IMG = [_r2.match(r'(.+?__\d+)_\d+_\d+$', r).group(1) for r in _REG]
+_ALT = np.array([int(_r2.match(r'UAV_(\d+)m', r).group(1)) for r in _REG])
+_ARMS7 = ['native', 'bic2', 'sir2', 'ldm2', 'bic3', 'sir3', 'ldm3']
+_U5 = json.load(open(os.path.join(_LSUD, 'results_u5.json'), encoding='utf-8'))
+_ALTS = [15, 20, 25, 30, 35, 40, 45, 50, 75, 100]
+_U5C = {}
+
+def _u5x(label):
+    m = _r2.match(r'(\d+)(?:--(\d+))?\\,m', label.strip()); assert m, label
+    lo = int(m.group(1)); hi = int(m.group(2) or lo); alts = [a for a in _ALTS if lo <= a <= hi]
+    key = tuple(alts)
+    if key in _U5C:
+        return _U5C[key]
+    sel = np.isin(_ALT, alts); C = _PC[sel].sum(0)
+    R = 100 * C[..., 1] / np.maximum(C[..., 0], 1); Pp = 100 * C[..., 3] / np.maximum(C[..., 2], 1); fa = C[..., 2] - C[..., 3]
+    nimg = len({_IMG[i] for i in np.where(sel)[0]}); mpx = sel.sum() * 576 * 576 / 1e6
+    out = {a: dict(R=R[i].mean(0), P=Pp[i].mean(0), fpi=fa[i].mean(0) / nimg, fpm=fa[i].mean(0) / mpx) for i, a in enumerate(_ARMS7)}
+    name = {(20, 25): '20–25 m', (30, 35, 40): '30–40 m', (50, 75, 100): '≥50 m'}.get(key, f'{lo} m')
+    for a in _ARMS7:
+        ref = _U5[name][a]
+        for k, kk, dd in (('R', 'R', 2), ('P', 'P', 2), ('fpi', 'fa_per_image', 2), ('fpm', 'fa_per_mpx', 3)):
+            assert np.abs(np.round(out[a][k], dd) - np.array(ref[kk])).max() < 1e-9, ('stats.npz does not reproduce results_u5.json', name, a, k)
+    _U5C[key] = out
+    return out
+
+def _retab(b, cap, fn):
+    j = b.index(cap); i = b.rindex(r'\begin{table}', 0, j); k = b.index(r'\end{table}', j)
+    blk = b[i:k]; m0 = blk.index(r'\midrule'); m1 = blk.index(r'\bottomrule')
+    out, cur, n, chg = [], None, 0, []
+    for ln in blk[m0:m1].split('\n'):
+        if not ln.rstrip().endswith('\\\\'):
+            out.append(ln); continue
+        c = ln.rstrip()[:-2].rstrip().split(' & ')
+        if c[0].strip():
+            cur = c[0].strip()
+        new = fn(cur, c)
+        assert len(new) == len(c)
+        for x, y in zip(c, new):
+            if x != y:
+                n += 1; chg.append(f'{cur} {c[1]}: {x} -> {y}')
+        out.append(' & '.join(new) + ' \\\\')
+    return b[:i] + blk[:m0] + '\n'.join(out) + blk[m1:] + b[k:], n, chg
+
+_f1 = lambda v: f'{v:.1f}'
+def _s23(lab, c):
+    t = int(round(float(c[1]) * 10)) - 1; d = _u5x(lab)
+    return c[:2] + [f"{_f1(d[a]['R'][t])}/{_f1(d[a]['P'][t])}" for a in _ARMS7]
+def _s25(lab, c):
+    t = int(round(float(c[1]) * 10)) - 1; d = _u5x(lab)
+    return c[:2] + [_f1(d[a]['fpi'][t]) for a in _ARMS7]
+def _s24(lab, c):
+    d = _u5x(lab)
+    return c[:3] + [f"{_f1(d[a]['fpi'][4])} ({_f1(d[a]['fpm'][4])})" for a in _ARMS7] + c[10:]
+for _cap, _fn in (('Component recall/precision (\\%) as a function of the binarization threshold', _s23),
+                  ('False-alarm components per image (per megapixel) at a threshold of 0.5', _s24),
+                  ('False-alarm components per image as a function of the threshold', _s25)):
+    body, _n, _chg = _retab(body, _cap, _fn)
+    print('11-21s re-rounded cells in', _cap[:45], ':', _n, '|', '; '.join(_chg))
+for _a, _b, _c in [
+    ('Band & Thr. &', 'Band & Threshold &', 2),
+    ('& Images & MP &', '& Images & Megapixels &', 1),
+    ('& Thr. met \\\\', '& \\makecell{Thresholds\\\\met} \\\\', 1),
+    ('MP: evaluated megapixels. Thr. met: number of the nine thresholds', 'Megapixels: evaluated image area. Thresholds met: number of the nine thresholds', 1),
+    ('and therefore only differences between inputs are reported. $^\\dagger$Two runs: descriptive range only.',
+     'and therefore only differences between inputs are reported. SR wider / narrower: share of the points (three seeds pooled) at which the SR width is larger / smaller than the bicubic width; at the remaining points the two widths are equal. $^\\dagger$Two runs: descriptive range only.', 1),
+]:
+    assert body.count(_a) == _c, ('11-21s UAV fix', _a[:60], body.count(_a))
+    body = body.replace(_a, _b)
+_n = body.count('---'); assert _n > 0
+body = body.replace('---', '--')
+print('11-21s UAV part: empty-cell dashes "---" -> "--":', _n)
+body, _n = _r2.subn(r'\$-\$0\.0(0?)(?![0-9])', r'+0.0\1', body)
+print('11-21s UAV part: negative zeros ->', _n)
+for _a, _b, _c in [('& 1095 &', '& 1,095 &', 1), ('\\begin{tabular}{@{}lrrllllllll@{}}', '\\begin{tabular}{@{}lrcllllllll@{}}', 1)]:
+    assert body.count(_a) == _c, ('11-21s2 UAV fix', _a)
     body = body.replace(_a, _b)
 open(os.path.join(PS, LSU_BODY), 'w', encoding='utf-8').write('% Generated by make_supplementary.py from ' + os.path.basename(LSU_SRC) + '; do not edit.\n' + body + '\n')
 L += [r'\clearpage', r'\section*{Part B: Reanalysis of the UAV evaluation (LSU dataset)}',
@@ -513,7 +594,7 @@ L += [r'\clearpage', r'\section*{Part A (continued): spectrum-matching control}'
       r'\end{tablenotes}', r'\end{threeparttable}', r'\end{table}', '']
 
 RT = json.load(open(os.path.join(OUT, 'c3e_thr_dmnet.json'), encoding='utf-8'))
-NUMZ = lambda v: '0.00' if abs(v) < 0.005 else NUM(v)
+NUMZ = lambda v: '+0.00' if abs(v) < 0.005 else NUM(v)
 DCI = lambda e: f"{NUMZ(e['d'])} {CI(e['lo'], e['hi'])}"
 DCI2 = lambda e: rf"\makecell[r]{{{NUMZ(e['d'])}\\{{}}{CI(e['lo'], e['hi'])}}}"
 s31 = []
@@ -522,7 +603,8 @@ for mo in ('sir', 'ldm'):
         for s in (2, 3):
             r = RT['s31'][f'{mo}.{ds}.x{s}']
             first = MN[mo] if (i == 0 and s == 2) else ''
-            s31.append(f"{first} & {DSN[ds]} & $\\times${s} & {DCI(r['iou05'])} & {DCI(r['iou_best'])} & {DCI(r['ap'])} & "
+            _e1 = R3['F1_sr_bic'][f'{mo}.{ds}.x{s}']; assert abs(_e1['d'] - r['iou05']['d']) < 1e-3, (mo, ds, s)
+            s31.append(f"{first} & {DSN[ds]} & $\\times${s} & {DCI(_e1)} & {DCI(r['iou_best'])} & {DCI(r['ap'])} & "
                        f"{r['thr_best']['bic']:.2f} & {r['thr_best']['sr']:.2f} & {NUMZ(r['iou_best']['d'] - r['iou05']['d'])} \\\\")
     if mo == 'sir':
         s31.append(r'\midrule')
@@ -549,8 +631,9 @@ mx = dict(iou=0.0, skr=0.0, skp=0.0, mae=0.0, bias=0.0, valid=0.0); mxk = {}
 for ds in DSS:
     for s in (2, 3):
         r = RT['s32'][f'{ds}.x{s}']; a = r['abs']; w = r['width']; d = r['diff']
+        assert abs(R3['F1_sr_bic'][f'ldm.{ds}.x{s}']['d'] - d['ldm_minus_bic']['d']) < 1e-3, (ds, s)
         s32a.append((DSN[ds] if s == 2 else '') + rf' & $\times${s} & ' + ' & '.join(f'{a[k]:.1f}' for k in AK)
-                    + f" & {DCI2(d['ldm_minus_bic'])} & {DCI2(d['ldm_minus_tuned'])} & {DCI2(d['ldm_minus_sir'])} \\\\")
+                    + f" & {DCI2(R3['F1_sr_bic'][f'ldm.{ds}.x{s}'])} & {DCI2(d['ldm_minus_tuned'])} & {DCI2(d['ldm_minus_sir'])} \\\\")
         SG = lambda v: f'{v:+.2f}'.replace('-', r'$-$').replace('+', r'$+$')
         s32b.append((DSN[ds] if s == 2 else '') + rf' & $\times${s} & ' + ' & '.join(
             (f"{w['sir'][q]:{fmt}} & {w['ldm'][q]:{fmt}}" if q != 'bias' else f"{SG(w['sir'][q])} & {SG(w['ldm'][q])}")
@@ -600,7 +683,10 @@ for ds in DSS:
         s33c.append(r'\addlinespace[2pt]')
 nwithin = {k: sum(SQ[ds][k] for ds in DSS) for k, _ in CMPN}
 selrows = sorted(SSEL['results'].items(), key=lambda kv: (kv[1]['iters'], kv[1]['peak_lr']))
-seltxt = '; '.join(f"{v['iters']:,} iterations at peak learning rate {v['peak_lr']:g}: {v['val_hr_iou']:.1f}\\%" for _, v in selrows)
+def LRF(v):
+    m_, e_ = f'{v:.1e}'.split('e'); m_ = m_.rstrip('0').rstrip('.')
+    return rf'${m_}\times10^{{{int(e_)}}}$'
+seltxt = '; '.join(f"{v['iters']:,} iterations at peak learning rate {LRF(v['peak_lr'])}: {v['val_hr_iou']:.1f}\\%" for _, v in selrows)
 chosen = SSEL['results'][SSEL['chosen']]
 HA = [r'HR', r'\makecell{Bic.\\$\times$2}', r'\makecell{Unsh.\\$\times$2}', r'\makecell{SR\\$\times$2}', r'\makecell{Bic.\\$\times$3}', r'\makecell{Unsh.\\$\times$3}', r'\makecell{SR\\$\times$3}',
       r'\makecell{Bic.-\\retr.\\$\times$3}', r'\makecell{SR-\\retr.\\$\times$3}']
@@ -811,7 +897,7 @@ for ds in DSS:
         s38c.append(r'\addlinespace[2pt]')
 dwithin = {k: sum(DQ[ds][k] for ds in DSS) for k, _ in CMPN}
 dselrows = sorted(DSEL['results'].items(), key=lambda kv: (kv[1]['iters'], kv[1]['peak_lr']))
-dseltxt = '; '.join(f"{v['iters']:,} iterations at peak learning rate {v['peak_lr']:g}: {v['val_hr_iou']:.1f}\\%" for _, v in dselrows)
+dseltxt = '; '.join(f"{v['iters']:,} iterations at peak learning rate {LRF(v['peak_lr'])}: {v['val_hr_iou']:.1f}\\%" for _, v in dselrows)
 dchosen = DSEL['results'][DSEL['chosen']]
 hrgap = DCK['hr_below_unet']
 L += [r'\clearpage', r'\section*{Part A (continued): third segmenter (DeepLabV3+)}',
@@ -829,7 +915,7 @@ L += [r'\clearpage', r'\section*{Part A (continued): third segmenter (DeepLabV3+
       r'DeepLabV3+ (segmentation\_models\_pytorch implementation) with a MobileNetV2 encoder pretrained on ImageNet (4.4\,M parameters); the decoder predicts at one quarter of the input resolution and the logits are upsampled bilinearly to the input size before the loss and the threshold. '
       r'Training as for the U-Net of the main text (batch 16, $224\times224$ crops, AdamW, peak learning rate $3\times10^{-4}$, BCE plus Dice loss, flip test-time augmentation, threshold 0.5), except 6,000 iterations. '
       rf"With the U-Net settings (3,000 iterations), the first model trained on test fold 0 of {DSN['OZ']} reached an HR-input IoU of 71.5\%, 7.4 points below the U-Net; the schedule was therefore selected once, by the procedure used for SegFormer (training on folds 1--3 of the training folds of test fold 0, validation on fold 4 with HR inputs only), "
-      rf"among four candidates ({dseltxt}), with the rule fixed in advance to take the highest validation IoU unless it exceeded the current setting by less than 1.0 point. The selected setting ({dchosen['iters']:,} iterations at peak learning rate {dchosen['peak_lr']:g}) was used for all datasets, folds, and retrained models; the model trained with the U-Net settings is not part of any result. "
+      rf"among four candidates ({dseltxt}), with the rule fixed in advance to take the highest validation IoU unless it exceeded the current setting by less than 1.0 point. The selected setting ({dchosen['iters']:,} iterations at peak learning rate {LRF(dchosen['peak_lr'])}) was used for all datasets, folds, and retrained models; the model trained with the U-Net settings is not part of any result. "
       rf"On HR inputs, DeepLabV3+ remained below the U-Net on every dataset, by {min(hrgap.values()):.1f} ({DSN[min(hrgap, key=hrgap.get)]}) to {max(hrgap.values()):.1f} points ({DSN[max(hrgap, key=hrgap.get)]}). "
       r'One seed (0) per fold; retraining control at $\times$3 only; the realistic-degradation, augmentation, and UAV experiments were not repeated with DeepLabV3+; its crack-width dependence is in Table~\ref{tab:s_bins_seg}. '
       r'Information gain: SR-retrained minus bicubic-retrained; retraining gap: HR-trained segmenter with SR input minus bicubic-retrained segmenter (negative values favor retraining). '
@@ -1028,5 +1114,92 @@ for _a, _b in [
 ]:
     assert _txt.count(_a) == 1, ('text replacement not found', _a[:60])
     _txt = _txt.replace(_a, _b)
+assert 'it3000_lr6e-5' in SSEL['rule'] and 'it3000_lr3e-4' in DSEL['rule']
+_s9 = _txt[_txt.index(r'\label{tab:s_width_binary}'):_txt.index(r'\label{tab:s_width_aa}')]
+_s10 = _txt[_txt.index(r'\label{tab:s_width_aa}'):_txt.index(r'\label{tab:s_dup}')]
+assert '& 1.26 \\' in _s9 and '& +0.47 &' in _s9 and '& 1.27 \\' in _s10 and '& +0.47 &' in _s10
+_o = 'whereas absolute widths are underestimated by about 0.5--1 pixels.'
+assert _txt.count(_o) == 2
+_txt = _txt.replace(_o, r'whereas absolute widths are mostly underestimated, by up to 1.26 pixels, and overestimated by up to 0.47 pixels at 45$^\circ$.', 1)
+_txt = _txt.replace(_o, r'whereas absolute widths are mostly underestimated, by up to 1.27 pixels, and overestimated by up to 0.47 pixels at 45$^\circ$.', 1)
+for _a, _b, _c in [
+    ('\\section*{Part A: Six public datasets}\nAll tables use',
+     '\\section*{Part A: Six public datasets}\nConfidence intervals of the same comparison in different tables come from separate bootstrap runs and may therefore differ in the last digit. All tables use', 1),
+    ('\\clearpage\n\\section*{Part B: Reanalysis', '\\section*{Part B: Reanalysis', 1),
+    (r'On {\"O}zgenel, 10 of the 427 crack-free tiles contain 1--19 crack pixels; the false-alarm analyses (Tables~\ref{tab:s_multiseed}c and \ref{tab:s_crackfree_all}) use the 417 tiles without any crack pixel. All 105 crack-free tiles of QRCD contain no crack pixel.',
+     r'On {\"O}zgenel, 10 of the 427 crack-free tiles contain 1--19 crack pixels; all 105 crack-free tiles of QRCD contain no crack pixel. The model-level false-positive scan (Table~\ref{tab:s_multiseed}c) uses the retained tiles without any crack pixel (417 on {\"O}zgenel, 105 on QRCD). The false-alarm rates of Table~\ref{tab:s_crackfree_all} use all crack-free tiles of the source photographs: 2,754 on {\"O}zgenel (the 417 retained tiles and 2,337 newly cut) and 709 on QRCD (the 105 retained tiles and 604 newly cut).', 1),
+    ('& Diff. &', '& Difference &', 5),
+    (r'& Equiv.\ $\pm$2 \\', r'& \makecell{Equivalent\\within $\pm$2} \\', 2),
+    (r'& Holm $p$ & vs.\ oracle unsharp \\', r'& Holm $p$ & \makecell[l]{SR minus oracle\\unsharp masking} \\', 1),
+    ('rlll>{\\raggedright\\arraybackslash}p{2.6cm}@{}}', 'rllll@{}}', 1),
+    (r'\item[] $r$: radius in HR pixels, $p$: amount in \%;', r'\item[] $r$: radius in HR pixels, $a$: amount in \%;', 1),
+    ('NCC $\\geq$', 'normalized cross-correlation $\\geq$', 3),
+    ('(Hamming $\\leq$ 10)', '(Hamming distance $\\leq$ 10)', 1),
+    ('\\begin{tabular}{@{}lp{2.4cm}p{2.4cm}p{3.2cm}p{3.2cm}@{}}', '\\begin{tabular}{@{}lp{2.9cm}p{2.9cm}p{3.6cm}p{3.6cm}@{}}', 1),
+    ('& max $|$bias$|$ \\\\', '& \\makecell{Maximum\\\\$|$bias$|$} \\\\', 2),
+    ('predicted probability $\\geq 0.47$', 'predicted probability $\\geq 7/15 \\approx 0.467$', 2),
+    ('panel (b) therefore reports the bins above 0.47 separately.', 'panel (b) therefore reports the eight bins from 0.467 (7/15) upward separately.', 1),
+    ('& Median & Max. &', '& Median & Maximum &', 1),
+    (r'Only {\"O}zgenel and QRCD retain crack-free tiles (15\% of the tiles).',
+     r'Only {\"O}zgenel and QRCD retain crack-free tiles: of the tiles with fewer than 20 crack pixels, a random 15\% is retained (Section~III-A).', 1),
+    (r'Expected calibration error: 15 equal-width bins over all pixels, as in Table~\ref{tab:s_ece}.',
+     r'Expected calibration error: 15 equal-width bins over all pixels, as in Table~\ref{tab:s_ece}. The best threshold of (b) is searched on a grid from 0.05 to 0.95 in steps of 0.05, whereas Table~\ref{tab:s_threshold} uses a grid of 64 equal steps; the best-threshold values of the two tables are therefore not directly comparable.', 1),
+    ('it is selected on the test images themselves and is an upper bound for the fixed threshold, not a deployable setting. ',
+     r'it is selected on the test images themselves and is an upper bound for the fixed threshold, not a deployable setting. Panel (b) of Table~\ref{tab:s_spectrum} uses a coarser grid (0.05 to 0.95 in steps of 0.05), and therefore its best-threshold values are not directly comparable with those of this table. ', 1),
+    ('Confidence intervals: percentile intervals of a group bootstrap (2,000 resamples of source photographs); differences were computed before rounding. Last column:',
+     r'Confidence intervals: percentile intervals of a group bootstrap (2,000 resamples of source photographs); differences were computed before rounding. The IoU-at-0.5 column repeats Table~\ref{tab:s_srbic} (main evaluation run); the best-threshold and average-precision values come from a second evaluation run of the same models and inputs, whose IoU differences at 0.5 agree with those of the main run to within 0.001 points. Last column:', 1),
+    (r'The SwinIR-S columns and the bicubic, HR, and SwinIR-S rows of the width metrics are the values of the main text; the DMNet values were not reported there except as differences',
+     r'The SwinIR-S IoU column of (a) gives the values of the main text, and the SwinIR-S values of (b), except skeleton precision, are those of Table~6 of the main text; the DMNet values were not reported there except as differences', 1),
+    ('Confidence intervals: group bootstrap, 2,000 resamples of source photographs; differences were computed before rounding. (b) Skeleton recall: share of ground-truth skeleton points with a predicted skeleton pixel within 2 HR pixels; skeleton precision: the converse. Width errors are computed at the matched points only (valid width), as in the main text.',
+     r'The DMNet-minus-bicubic column repeats Table~\ref{tab:s_srbic} (main evaluation run); the other values come from a second evaluation run of the same models and inputs, whose IoU differences agree with those of the main run to within 0.001 points. Confidence intervals: group bootstrap, 2,000 resamples of source photographs; differences were computed before rounding. (b) Skeleton recall: share of ground-truth skeleton pixels within 2 HR pixels of the predicted mask; skeleton precision: share of predicted skeleton pixels within 2 HR pixels of the ground-truth mask. Width errors are computed at the matched points only (valid width: a predicted skeleton pixel within 2 HR pixels), as in the main text.', 1),
+    ('BCE plus Dice loss', 'binary cross-entropy plus Dice loss', 2),
+    ('unless it exceeded the 3,000-iteration setting by less than 1.0 point.',
+     r'unless it exceeded the setting of 3,000 iterations at peak learning rate $6\times10^{-5}$ by less than 1.0 point.', 1),
+    ('unless it exceeded the current setting by less than 1.0 point.',
+     r'unless it exceeded the U-Net setting (3,000 iterations at peak learning rate $3\times10^{-4}$) by less than 1.0 point.', 1),
+    ('threshold 0, i.e. the default unsharp mask of the main protocol, not the tuned one)', 'threshold 0; that is, the default unsharp mask of the main protocol, not the tuned one)', 1),
+    ('for each image and each RGB channel,', 'for each image and each color channel,', 1),
+    ('the phase was left unchanged and the DC component was not scaled.', 'the phase was left unchanged and the zero-frequency component was not scaled.', 1),
+    ('centreline', 'centerline', 2), ('pixel centre inside', 'pixel center inside', 1), ('normalised', 'normalized', 2),
+    ('\\begin{tabular}{@{}llrrrrrrrrr@{}}', '\\begin{tabular}{@{}llccccccccc@{}}', 2),
+    ('\\begin{tabular}{@{}llrrrrrllll@{}}', '\\begin{tabular}{@{}llcccccllll@{}}', 4),
+    ('\\begin{tabular}{@{}llrrrrrrrrrrr@{}}', '\\begin{tabular}{@{}llccccccccccc@{}}', 3),
+]:
+    assert _txt.count(_a) == _c, ('11-21s fix', _a[:70], _txt.count(_a), _c)
+    _txt = _txt.replace(_a, _b)
+_i = _txt.index(r'\label{tab:s_usm}'); _k = _txt.index(r'\end{table}', _i)
+_n = _txt[_i:_k].count(',p$=$'); assert _n >= 12
+_txt = _txt[:_i] + _txt[_i:_k].replace(',p$=$', ', a$=$') + _txt[_k:]
+_txt, _n = _re.subn(r'\((-\d+\.\d) to (-\d+\.\d)\)', lambda m: '(' + m.group(1).replace('-', '$-$') + ' to ' + m.group(2).replace('-', '$-$') + ')', _txt)
+assert _n == 1, _n
+_txt, _n = _re.subn(r'(\d+\.\d)\\,M parameters', r'\1 million parameters', _txt)
+assert _n == 2, _n
+_txt, _n = _re.subn(r'\$-\$0\.0(0?)(?![0-9])', r'+0.0\1', _txt)
+print('11-21s Part A: negative zeros ->', _n)
+for _w in ('---', 'Diff.', 'Thr.', 'Equiv.', 'Max.', 'NCC', 'BCE', 'i.e.', 'centre', 'normalised', 'e.g.', 'vs.', 'approx.', ', so ', 'successfully',
+           'negligible', 'crucial', 'hallucinat', 'demonstrat', 'primarily'):
+    assert _w not in _txt, ('11-21s left', _w)
+assert not _re.search(r'\bprov(e|es|ed|ing)\b', _txt)
+def _blk(lab):
+    i = _txt.index('\\label{' + lab + '}'); i = _txt.rindex('\\begin{table}', 0, i)
+    nx = _txt.find('\\label{tab:', _txt.index('\\label{' + lab + '}') + 10)
+    k = _txt.rindex('\\end{table}', 0, nx) + len('\\end{table}') if nx > 0 else len(_txt)
+    return i, k
+_RGs = lambda w: '>{\\raggedright\\arraybackslash}p{' + w + '}'
+for _lab, _a, _b, _c in [
+    ('tab:s_usm', _RGs('2.6cm') + 'rllll@{}}', _RGs('3.7cm') + 'rllll@{}}', 1),
+    ('tab:s_dup', '\\begin{tabular}{@{}lp{2.9cm}p{2.9cm}p{3.6cm}p{3.6cm}@{}}', '\\begin{tabular}{@{}l' + _RGs('3.3cm') + _RGs('3.3cm') + _RGs('3.6cm') + _RGs('3.6cm') + '@{}}', 1),
+    ('tab:s_dup', r'cross-correlation $\geq$ 0.9', r'cross-correlation~$\geq$~0.9', 3),
+    ('tab:s_dmnet', '\\multicolumn{2}{c}{Mean absolute width error}', '\\multicolumn{2}{c}{\\makecell[c]{Mean absolute\\\\width error}}', 1),
+    ('tab:s_segformer', '\\begin{tabular}{@{}llccccccccc@{}}', '\\setlength{\\tabcolsep}{5.5pt}\\begin{tabular}{@{}llccccccccc@{}}', 1),
+    ('tab:s_segformer', '\\begin{tabular}{@{}llrllc@{}}', '\\setlength{\\tabcolsep}{3pt}\\begin{tabular}{@{}llrllc@{}}', 1),
+    ('tab:s_dlv3', '\\begin{tabular}{@{}llccccccccc@{}}', '\\setlength{\\tabcolsep}{5.5pt}\\begin{tabular}{@{}llccccccccc@{}}', 1),
+    ('tab:s_dlv3', '\\begin{tabular}{@{}llrllc@{}}', '\\setlength{\\tabcolsep}{3pt}\\begin{tabular}{@{}llrllc@{}}', 1),
+    ('tab:s_iouall', '\\setlength{\\tabcolsep}{2.2pt}\n\\begin{tabular}{@{}llccccccccccc@{}}\n\\multicolumn{13}{@{}l@{}}{(a)', '\\setlength{\\tabcolsep}{3.6pt}\n\\begin{tabular}{@{}llccccccccccc@{}}\n\\multicolumn{13}{@{}l@{}}{(a)', 1),
+    ('tab:s_segformer_aug', 'including zero on {\\"O}zgenel, YCD, SteelCrack.', 'including zero on {\\"O}zgenel, YCD, and SteelCrack.', 1),
+]:
+    _i, _k = _blk(_lab); _t = _txt[_i:_k]
+    assert _t.count(_a) == _c, ('11-21s2 fix', _lab, _a[:60], _t.count(_a))
+    _txt = _txt[:_i] + _t.replace(_a, _b) + _txt[_k:]
 open(os.path.join(PS, 'supplementary_1113.tex'), 'w', encoding='utf-8').write(_txt)
 print('->', os.path.join(PS, 'supplementary_1113.tex'), len(L), 'lines')

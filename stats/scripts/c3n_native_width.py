@@ -14,7 +14,7 @@ from skimage.morphology import skeletonize
 
 FULL = RESULTS_ROOT + r''
 R = os.path.dirname(FULL)
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out')
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'supplementary')
 SRC = {'OZ': R + r'\concreteCrackSegmentationDataset\BW',
        'QR': R + r'\QRCD\Qingyuan_Road dataset (QRCD)\train\label'}
 if not os.path.isdir(SRC['QR']):

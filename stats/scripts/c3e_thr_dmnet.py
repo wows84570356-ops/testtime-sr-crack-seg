@@ -12,7 +12,7 @@ PAPER_SRC = os.environ.get('TTSR_PAPER_SRC', 'TTSR_PAPER_SRC-not-set')
 import json, os, sys, importlib.util
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, 'out')
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..', 'supplementary')
 PS = PAPER_SRC + r''
 SCR = os.path.join(PS, 'scripts')
 spec = importlib.util.spec_from_file_location('eval_helpers', os.path.join(SCR, 'eval_helpers.py'))

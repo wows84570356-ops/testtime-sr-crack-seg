@@ -13,7 +13,7 @@ import pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
 CANDS = [os.path.join(HERE, '..', '..', 'results', 'per_image')]
 PI = next(p for p in CANDS if os.path.isdir(p))
-OUT = os.path.join(HERE, 'out')
+OUT = os.path.join(HERE, '..', 'supplementary')
 DS = ['Ozgenel', 'YCD', 'SteelCrack', 'Crack500', 'DeepCrack', 'QRCD']
 iou = lambda g: 100 * g.intersection_px.sum() / g.union_px.sum()
 hr = pd.concat([pd.read_csv(os.path.join(PI, 'hr_trained_unet', f'{d}.csv'), low_memory=False) for d in DS])

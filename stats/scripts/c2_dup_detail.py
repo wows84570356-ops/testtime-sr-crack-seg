@@ -9,7 +9,7 @@ import json, os
 import numpy as np, cv2
 
 ROOT = RESULTS_ROOT + r''
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, 'out')
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..', 'supplementary')
 A = json.load(open(os.path.join(OUT, 'c2_audit.json')))
 iou = lambda r: r[:, 0].sum() / max(r[:, 1].sum(), 1) * 100
 

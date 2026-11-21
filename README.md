@@ -126,7 +126,7 @@ and `models_segformer_deeplab.py` each have a `__main__` self-test.
 These are the scripts that produced `stats/supplementary/*.json` from the raw result tree of the experiments (per-image
 `.npz` files, metadata, and the manuscript's data files). They are included as the exact record of the computation; two
 environment variables replace the machine-specific paths they used (`TTSR_RESULTS_ROOT` = root of the raw result tree,
-`TTSR_PAPER_SRC` = folder of the manuscript data files). They cannot be re-run from this repository alone, because the
+`TTSR_PAPER_SRC` = folder of the manuscript data files, `TTSR_LSU_ROOT` = root of the UAV dataset and its result files) and read and write their JSON files in `stats/supplementary/`. They cannot be re-run from this repository alone, because the
 raw tree and the manuscript folder are not part of it; the released CSV files contain the same per-image counts in long
 format, and `code/reproduce.py` / `code/stats.py` recompute the headline numbers from them.
 `make_supplementary.py` assembles `supplementary.pdf` from the JSON files and the UAV tables (`uav/`); it also reads two

@@ -11,7 +11,7 @@ PAPER_SRC = os.environ.get('TTSR_PAPER_SRC', 'TTSR_PAPER_SRC-not-set')
 import json, os
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, 'out')
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..', 'supplementary')
 PS = PAPER_SRC + r''
 ROOT = RESULTS_ROOT + r''
 SRC = {'unet': f'{ROOT}/results/unet_pub', 'segformer': f'{ROOT}/results/revision/e1_segformer'}

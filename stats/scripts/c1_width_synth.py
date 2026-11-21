@@ -15,7 +15,7 @@ import numpy as np
 from scipy import ndimage as ndi
 from skimage.morphology import skeletonize
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out'); os.makedirs(OUT, exist_ok=True)
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'supplementary'); os.makedirs(OUT, exist_ok=True)
 N, L = 320, 200
 WIDTHS = list(range(1, 13)); ANGLES = [0, 15, 30, 45, 60, 75, 90]; OFFS = [0.0, 0.25, 0.5]
 

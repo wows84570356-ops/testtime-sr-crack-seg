@@ -9,7 +9,7 @@ import json, os
 import numpy as np, cv2
 
 ROOT = RESULTS_ROOT + r''
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out')
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'supplementary')
 R = {}
 for ds in ['YCD', 'C5', 'QR']:
     meta = json.load(open(f'{ROOT}/data/{ds}/meta.json'))

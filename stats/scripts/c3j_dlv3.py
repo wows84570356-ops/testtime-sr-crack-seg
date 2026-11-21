@@ -11,7 +11,7 @@ PAPER_SRC = os.environ.get('TTSR_PAPER_SRC', 'TTSR_PAPER_SRC-not-set')
 import json, os, re
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, 'out')
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..', 'supplementary')
 PS = PAPER_SRC + r''
 E1 = RESULTS_ROOT + r'\results\revision\e1_dlv3mb2'
 SEL = RESULTS_ROOT + r'\results\revision\e1_select\dlv3mb2_select.json'

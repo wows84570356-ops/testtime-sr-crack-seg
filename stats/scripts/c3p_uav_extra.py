@@ -14,7 +14,7 @@ import json, os
 import numpy as np
 import pandas as pd
 
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, 'out')
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..', 'supplementary')
 G1 = os.path.join(os.environ.get('TTSR_LSU_ROOT', 'TTSR_LSU_ROOT-not-set'), 'unet', 'results_g1_pub_unet.json')
 CANDS = [os.path.join(HERE, '..', '..', 'uav', 'data')]
 UD = next(p for p in CANDS if os.path.isdir(p))

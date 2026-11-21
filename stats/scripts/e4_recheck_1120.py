@@ -14,7 +14,7 @@ import revision_e4_cost as E
 import runner
 
 torch.backends.cudnn.benchmark = True
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out')
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'supplementary')
 unet = runner.make_unet().float().eval().cuda()
 xg = torch.rand(1, 3, E.HR, E.HR).cuda()
 R = {'env': {'torch': torch.__version__, 'gpu': torch.cuda.get_device_name(0)}, 'runs': []}

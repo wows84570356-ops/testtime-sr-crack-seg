@@ -16,7 +16,7 @@ import json, os, glob
 import numpy as np, cv2
 
 ROOT = RESULTS_ROOT + r''
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out'); os.makedirs(OUT, exist_ok=True)
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'supplementary'); os.makedirs(OUT, exist_ok=True)
 DSS = ['OZ', 'YCD', 'ST', 'C5', 'DC', 'QR']
 DSN = {'OZ': 'Ozgenel', 'YCD': 'YCD', 'ST': 'SteelCrack', 'C5': 'Crack500', 'DC': 'DeepCrack', 'QR': 'QRCD'}
 HAM = 10
