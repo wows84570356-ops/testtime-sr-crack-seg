@@ -136,7 +136,7 @@ LSU = [
  ('medians of paired differences; run confidence interval', 'medians of paired differences. Run confidence interval', 1),
  ('than the bicubic width; at the remaining points', 'than the bicubic width, and at the remaining points', 1),
  ('all splits; no tiling or resizing)', 'all splits, no tiling or resizing)', 1),
- ('transform of the mask; per image the median', 'transform of the mask, and per image the median', 1),
+ ('transform of the mask; per image the median', 'transform of the mask. Per image the median', 1),
  ('nominal altitude $H$; video frames', 'nominal altitude $H$, and video frames', 1),
  ('7--11 pixels; the five 35', '7--11 pixels, and the five 35', 1),
 ]
