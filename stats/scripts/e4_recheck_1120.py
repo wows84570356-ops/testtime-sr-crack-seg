@@ -1,7 +1,7 @@
 """e4_recheck_1120.py — re-measurement of the SwinIR-S rows of Table 8 with the functions of revision_e4_cost.py
 (same GPU, FP32, batch 1, cudnn.benchmark, median of 50 runs after 10 warm-up runs). The original run gave a SwinIR-S x3 pipeline
 of 116.5 ms against 84.1 ms + 8.2 ms for its parts. Three repeats of SwinIR-S alone, the U-Net alone, and the pipeline at x2 and x3.
-Writes out/e4_recheck_1120.json; the original e4_cost_drct2.json is not modified.  Run in the drct2 environment.
+Writes out/e4_recheck_1120.json; the JSON of the original run is not modified.  Run in the environment of the SR models (SOURCES.md).
 """
 import os
 RESULTS_ROOT = os.environ.get('TTSR_RESULTS_ROOT', 'TTSR_RESULTS_ROOT-not-set')
